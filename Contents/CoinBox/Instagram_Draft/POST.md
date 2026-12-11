@@ -1,6 +1,6 @@
-# CoinBox: Instagram draft (NOT POSTED)
+# CoinBox: Instagram post (POSTED)
 
-Status: **content approved (2026-12-11); to be posted manually from the Instagram app** (no public host for the API). Nothing has been uploaded or published by Claude.
+Status: **posted.** The carousel was posted from the Instagram app on 2026-12-11 (https://www.instagram.com/p/Dgz-uRZHyN0/). The first reel (with the dusty IMG_2336 shot) was posted from the app and then deleted. The revision-4 reel was published by Claude through the API on 2026-12-11 (https://www.instagram.com/reel/Dg0Y_TMhGrq/), served from this repo (now public) at commit `fff3594`, with the same caption as the first reel.
 
 Rebuild everything with `python Tools/products/coinbox_black_sources.py` (the in-car edits), then `coinbox_carousel.py`, `coinbox_reel.py <out.mp4>` and `coinbox_music.py <out.wav>` (see `Tools/`).
 
