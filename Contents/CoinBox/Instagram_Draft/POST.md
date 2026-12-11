@@ -19,7 +19,7 @@ Rebuild everything with `python Tools/products/coinbox_black_sources.py` (the in
 | 3 | `03_open_studio.jpg` | IMG_2828 | Open, studio |
 | 4 | `04_closed_lid.jpg` | IMG_2829 | Closed, embossed lid, studio |
 
-Left out (and deleted from the repo on 2026-12-12; still in git history): IMG_2334 and IMG_2339 (white prototype), IMG_2335 (closed in-car shot; logo didn't look right), IMG_2336 (same view as IMG_2337, with wiring, dust and crumbs), IMG_2338 (collage). Also left out, but kept: IMG_2816 / 2817 / 2820 (unedited originals of the studio shots).
+Left out (and deleted from the repo on 2026-12-12; still in git history): IMG_2334 and IMG_2339 (white prototype), IMG_2335 (closed in-car shot; logo didn't look right), IMG_2336 (same view as IMG_2337, with wiring, dust and crumbs), IMG_2338 (collage), IMG_2816 / 2817 / 2820 (unedited originals of the studio shots).
 
 Edits: prototype recoloured to black filament in the in-car shot (slide 1), cropped to 4:5, Gemini ✦ watermarks removed, studio backdrops evened to a clean white and extended (slides 2–4), light warm grade and sharpening.
 
