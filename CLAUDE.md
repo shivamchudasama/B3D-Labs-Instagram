@@ -1,0 +1,27 @@
+# CLAUDE.md
+
+## Routine
+
+After a **significant change** — one that makes something in this file wrong or incomplete (files added/renamed/reorganized, a new convention adopted, git/LFS setup changed) — say which section is affected and ask:
+
+> Would you like to modify `CLAUDE.md` accordingly?
+
+Do not ask on turns that change nothing here (questions, inspection, small edits that fit existing conventions). Keep this file lean — only what's needed to understand the repo.
+
+## Repository nature
+
+Workspace for managing the **b3d.labs** Instagram handle: product photos, Instagram drafts (carousels, reels, captions), the scripts that make them, and a local MCP server for the Instagram API.
+
+## Layout
+
+- `Contents/` — brand assets (`B3D_Labs.svg`, `B3D_Labs_DP.*`) and one folder per product (`KeyCase`, `CoinBox`, `ArmRestOrganiser`, `CentreConsoleOrganiser`). Each holds the original photos; `Edited/` holds retouched sources and `Instagram_Draft/` the ready-to-post files plus `POST.md` (caption and status).
+- `Standards/` — fixed brand standards, e.g. `reel_end_card.png`.
+- `Tools/` — Python helpers: `reel_kit.py` (reels with the standard end card), `imgkit.py`; `Tools/products/` holds per-product build scripts.
+- `instagram-mcp/` — Node MCP server (`server.js`), wired up in `.mcp.json`. Run `npm install` there after cloning.
+- `SETUP.md` — how to get an Instagram API token into `.env`.
+
+## Git
+
+- GitHub: private repo `shivamchudasama/B3D-Labs-Instagram`, branch `main`.
+- Media (HEIC/JPG/PNG/MP4/WAV…) is committed as **plain git blobs, not LFS**, by choice: LFS's 1 GB free quota would run out. `.gitattributes` still routes `*.stl`, `*.3mf`, `*.pdf` to LFS.
+- Never commit `.env` (Instagram token), `node_modules/` or `.claude/settings.local.json`; all are git-ignored.

@@ -1,0 +1,15 @@
+# Secrets: the Instagram token lives here
+.env
+
+# Dependencies (restore with `npm install` in instagram-mcp/)
+node_modules/
+
+# Per-machine Claude Code settings
+.claude/settings.local.json
+
+# Python / OS clutter
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store

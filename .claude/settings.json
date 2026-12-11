@@ -1,0 +1,23 @@
+{
+  "enabledMcpjsonServers": ["instagram"],
+  "permissions": {
+    "allow": [
+      "mcp__instagram__get_profile",
+      "mcp__instagram__list_media",
+      "mcp__instagram__get_media",
+      "mcp__instagram__get_media_insights",
+      "mcp__instagram__get_account_insights",
+      "mcp__instagram__list_comments",
+      "mcp__instagram__get_publishing_limit",
+      "mcp__instagram__check_container_status"
+    ],
+    "ask": [
+      "mcp__instagram__publish_container",
+      "mcp__instagram__reply_to_comment",
+      "mcp__instagram__set_comment_hidden"
+    ],
+    "deny": [
+      "Read(./.env)"
+    ]
+  }
+}

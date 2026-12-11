@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "instagram": {
+      "command": "node",
+      "args": ["instagram-mcp/server.js"],
+      "env": {
+        "IG_USER_ID": "17841464925424752"
+      }
+    }
+  }
+}
