@@ -22,7 +22,8 @@ Workspace for managing the **b3d.labs** Instagram handle: product photos, Instag
 
 ## Git
 
-- GitHub: private repo `shivamchudasama/B3D-Labs-Instagram`, branch `main`.
+- GitHub: **public** repo `shivamchudasama/B3D-Labs-Instagram` (public since 2026-12-11), branch `main`. Everything committed is visible to anyone, including unposted product photos.
 - **Push after every session:** when a session changes files, finish by committing the work and pushing to `origin main`; no separate go-ahead needed. (Publishing to Instagram still needs explicit approval per post.)
+- **Publishing through the API:** Instagram fetches media from public URLs. Push first, then pass raw links pinned to that commit: `https://raw.githubusercontent.com/shivamchudasama/B3D-Labs-Instagram/<commit>/<path>`. The API can't delete or archive posts; the user does that in the app.
 - Media (HEIC/JPG/PNG/MP4/WAV…) is committed as **plain git blobs, not LFS**, by choice: LFS's 1 GB free quota would run out. `.gitattributes` still routes `*.stl`, `*.3mf`, `*.pdf` to LFS.
 - Never commit `.env` (Instagram token), `node_modules/` or `.claude/settings.local.json`; all are git-ignored.
