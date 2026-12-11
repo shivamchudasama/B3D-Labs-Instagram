@@ -4,7 +4,7 @@ Status: **posted.** The carousel was posted from the Instagram app on 2026-12-11
 
 Rebuild everything with `python Tools/products/coinbox_black_sources.py` (the in-car edits), then `coinbox_carousel.py`, `coinbox_reel.py <out.mp4>` and `coinbox_music.py <out.wav>` (see `Tools/`).
 
-**Revision 2 (2026-12-11):** the white/grey prototype with the grainy lid is no longer shown. IMG_2334 and IMG_2339 are dropped. In the in-car shots (IMG_2335, 2336, 2337 and the 2338 collage) the prototype was recoloured to the real all-black box, and the closed lid got the real smooth matte finish with the embossed logo taken from IMG_2829. The edited sources are generated into `Contents/CoinBox/Edited/` (git-ignored) by `coinbox_black_sources.py`.
+**Revision 2 (2026-12-11):** the white/grey prototype with the grainy lid is no longer shown. IMG_2334 and IMG_2339 are dropped. In the in-car shots (IMG_2335, 2336, 2337 and the 2338 collage) the prototype was recoloured to the real all-black box, and the closed lid got the real smooth matte finish with the embossed logo taken from IMG_2829. The edited source is generated into `Contents/CoinBox/Edited/` (git-ignored) by `coinbox_black_sources.py`, which now builds only IMG_2337.
 
 **Revision 3:** the closed in-car shot (IMG_2335, with the transplanted logo) is no longer used in the reel or the carousel, because the logo didn't look right. The carousel is now 4 slides.
 
@@ -19,7 +19,7 @@ Rebuild everything with `python Tools/products/coinbox_black_sources.py` (the in
 | 3 | `03_open_studio.jpg` | IMG_2828 | Open, studio |
 | 4 | `04_closed_lid.jpg` | IMG_2829 | Closed, embossed lid, studio |
 
-Left out: IMG_2334 and IMG_2339 (white prototype), IMG_2335 (closed in-car shot; logo didn't look right), IMG_2336 (same view as IMG_2337, with wiring, dust and crumbs), IMG_2338 (collage), IMG_2816 / 2817 / 2820 (unedited originals of the studio shots).
+Left out (and deleted from the repo on 2026-12-12; still in git history): IMG_2334 and IMG_2339 (white prototype), IMG_2335 (closed in-car shot; logo didn't look right), IMG_2336 (same view as IMG_2337, with wiring, dust and crumbs), IMG_2338 (collage). Also left out, but kept: IMG_2816 / 2817 / 2820 (unedited originals of the studio shots).
 
 Edits: prototype recoloured to black filament in the in-car shot (slide 1), cropped to 4:5, Gemini ✦ watermarks removed, studio backdrops evened to a clean white and extended (slides 2–4), light warm grade and sharpening.
 
@@ -65,7 +65,7 @@ Add 2–3 search keywords in the caption text too, such as "Kia coin holder", "c
 
 ## 2. Reel (9:16, 1080×1920, 18 s, H.264, 30 fps)
 
-File: `CoinBox_reel_with_music.mp4` (6.5 MB) · silent copy: `CoinBox_reel_silent.mp4` · suggested cover: `CoinBox_reel_cover.jpg`
+File: `CoinBox_reel_with_music.mp4` (6.5 MB) · cover: `CoinBox_reel_cover.jpg`
 
 | Time | Shot | On-screen text |
 |------|------|----------------|
@@ -89,7 +89,6 @@ The end card is the brand standard (`Standards/reel_end_card.png`, drawn by `Too
 - Timed to the edit: 3 s bars, the groove enters on the first cut (3 s) and the drums stop on the end card (15 s).
 - Mastered to −13.7 LUFS integrated (Instagram's level is −14), AAC 192 kbps.
 
-You can still swap in a trending sound in the app using `CoinBox_reel_silent.mp4`. Licensed tracks have to be picked in Instagram's audio library.
 
 ### Reel caption
 
