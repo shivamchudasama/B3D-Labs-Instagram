@@ -23,5 +23,6 @@ Workspace for managing the **b3d.labs** Instagram handle: product photos, Instag
 ## Git
 
 - GitHub: private repo `shivamchudasama/B3D-Labs-Instagram`, branch `main`.
+- **Push after every session:** when a session changes files, finish by committing the work and pushing to `origin main`; no separate go-ahead needed. (Publishing to Instagram still needs explicit approval per post.)
 - Media (HEIC/JPG/PNG/MP4/WAV…) is committed as **plain git blobs, not LFS**, by choice: LFS's 1 GB free quota would run out. `.gitattributes` still routes `*.stl`, `*.3mf`, `*.pdf` to LFS.
 - Never commit `.env` (Instagram token), `node_modules/` or `.claude/settings.local.json`; all are git-ignored.
