@@ -14,7 +14,7 @@ Workspace for managing the **b3d.labs** Instagram handle: product photos, Instag
 
 ## Layout
 
-- `Contents/` — brand assets (`B3D_Labs.svg`, `B3D_Labs_DP.*`) and one folder per product (`KeyCase`, `CoinBox`, `ArmRestOrganiser`, `CentreConsoleOrganiser`). Each holds the original photos; `Edited/` holds retouched sources and `Instagram_Draft/` the ready-to-post files plus `POST.md` (caption and status).
+- `Contents/` — brand assets (`B3D_Labs.svg`, `B3D_Labs_DP.*`) and one folder per product (`KeyCase`, `CoinBox`, `ArmRestOrganiser`, `CentreConsoleOrganiser`). Each holds the original photos and `Instagram_Draft/` (the ready-to-post files plus `POST.md`, caption and status). `Edited/` folders are generated intermediates (e.g. by `coinbox_black_sources.py`) and git-ignored.
 - `Standards/` — fixed brand standards, e.g. `reel_end_card.png`.
 - `Tools/` — Python helpers: `reel_kit.py` (reels with the standard end card), `imgkit.py`; `Tools/products/` holds per-product build scripts.
 - `instagram-mcp/` — Node MCP server (`server.js`), wired up in `.mcp.json`. Run `npm install` there after cloning.
