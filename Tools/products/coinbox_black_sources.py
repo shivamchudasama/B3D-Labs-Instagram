@@ -1,11 +1,10 @@
-"""Turn the in-car prototype shots (white/grey filament, grainy felt lid) into the real all-black coin box.
+"""Turn the in-car prototype shot (white/grey filament) into the real all-black coin box.
 
-Writes Contents/CoinBox/Edited/:
-  IMG_2337_black.png, IMG_2336_black.png  open box in the console slot: insert + floor recoloured to black filament
-  IMG_2335_black.png                      closed: lid smoothed to matte black, embossed logo transplanted from IMG_2829
-  IMG_2338_black.jpg                      the collage, rebuilt from the edited shots (the original had white parts)
+Writes Contents/CoinBox/Edited/IMG_2337_black.png (git-ignored): the open box in the console slot, with the
+insert and floor recoloured to black filament. Used by coinbox_carousel.py (slide 1) and coinbox_reel.py.
 
 Note: recolouring keeps the prototype's shapes. The real box's interior layout may differ slightly.
+The closed-lid (IMG_2335), second-angle (IMG_2336) and collage (IMG_2338) edits were dropped; see git history.
 """
 import os, sys
 import numpy as np, cv2
@@ -49,79 +48,13 @@ def proto_mask(a, poly, thr=60, sat_max=0.18, close=1, min_area=300):
 
 
 def open_in_slot(name, poly, top=95):
-    a = load(p(name), (1680, 2285, 60) if name == "IMG_2337.PNG" else None)
+    a = load(p(name), (1680, 2285, 60))  # inpaint the Gemini mark
     m, L = proto_mask(a, poly)
     return to_black(a, m, L, top)
-
-
-# The real lid's top face in IMG_2829 (back edge measured from the silhouette), flattened to its true
-# rectangle. The in-car lid (IMG_2335) is the same part seen from straight above.
-LID_QUAD = np.float32([(355, 902), (2085, 174), (2090, 545), (330, 1345)])  # back-L, back-R, front-R, front-L
-LID_LEN, LID_WID = 2100, 600          # lid is ~3.5:1 (measured on IMG_2335)
-LOGO_U, LOGO_V = (650, 1530), (150, 500)  # logo window on the flattened lid (length, width)
-
-
-def logo_relief():
-    """The embossed lid logo from IMG_2829 at its true proportions, as a relief (high-pass) map."""
-    src = np.array(Image.open(p("IMG_2829.PNG")).convert("RGB")).astype(np.float32).mean(-1)
-    Hm = cv2.getPerspectiveTransform(LID_QUAD, np.float32([(0, 0), (LID_LEN, 0), (LID_LEN, LID_WID), (0, LID_WID)]))
-    flat = cv2.warpPerspective(src, Hm, (LID_LEN, LID_WID), flags=cv2.INTER_CUBIC)
-    rel = flat - cv2.GaussianBlur(flat, (0, 0), 12)
-    return rel[LOGO_V[0]:LOGO_V[1], LOGO_U[0]:LOGO_U[1]]
-
-
-def closed_in_slot():
-    a = load(p("IMG_2335.HEIC"))
-    hull = [(1040, 690), (1840, 690), (1890, 2250), (1885, 3470), (1040, 3500)]
-    m, L = proto_mask(a, hull, thr=70, sat_max=0.2, close=15, min_area=2000)
-    m = cv2.dilate(m, np.ones((7, 7), np.uint8))
-    # matte top: an edge-preserving median removes the felt grain but keeps the rim and step edges
-    L8 = np.clip(L, 0, 255).astype(np.uint8)
-    med = cv2.bilateralFilter(cv2.medianBlur(cv2.medianBlur(L8, 31), 21).astype(np.float32), 15, 12, 9)
-    lines = cv2.GaussianBlur(np.random.default_rng(3).normal(0, 1, (1, L.shape[1])).astype(np.float32), (0, 0), 1.2)
-    inner = cv2.erode(m, np.ones((9, 9), np.uint8))
-    ff = cv2.GaussianBlur(inner.astype(np.float32), (0, 0), 4)
-    Ls = L * (1 - ff) + (med + np.repeat(lines, L.shape[0], 0) * 2.0) * ff
-    # embossed logo at the real lid's position and scale. In IMG_2335 the hinge (back) edge is on the left
-    # (x 1095), the front edge on the right (x 1880), and IMG_2829's far (stepped) end is at the top (y 690).
-    x0, x1, y0, y1 = 1095, 1880, 690, 3460
-    rel = np.rot90(logo_relief(), 1)  # length axis -> up, back-to-front -> left-to-right
-    sc = ((y1 - y0) / LID_LEN + (x1 - x0) / LID_WID) / 2
-    rel = cv2.resize(np.ascontiguousarray(rel), None, fx=sc, fy=sc, interpolation=cv2.INTER_CUBIC)
-    rh, rw = rel.shape; e = 14
-    fade = np.ones_like(rel)
-    fade[:e] *= np.linspace(0, 1, e)[:, None]; fade[-e:] *= np.linspace(1, 0, e)[:, None]
-    fade[:, :e] *= np.linspace(0, 1, e)[None]; fade[:, -e:] *= np.linspace(1, 0, e)[None]
-    cx = int(x0 + sum(LOGO_V) / 2 / LID_WID * (x1 - x0))
-    cy = int(y1 - sum(LOGO_U) / 2 / LID_LEN * (y1 - y0))
-    Ls[cy - rh // 2: cy - rh // 2 + rh, cx - rw // 2: cx - rw // 2 + rw] += rel * fade * 1.6
-    return to_black(a, m, Ls, top=72)
-
-
-def collage(open_img, closed_img, studio_name):
-    """Rebuild the IMG_2338-style collage (1792x2400): open + studio on top, closed below."""
-    W, H = 1792, 2400
-    c = np.full((H, W, 3), 255, np.uint8)
-
-    def fit(img, w, h, cx=0.5, cy=0.5):
-        ih, iw = img.shape[:2]; s = max(w / iw, h / ih)
-        r = cv2.resize(img, (int(iw * s) + 1, int(ih * s) + 1), interpolation=cv2.INTER_AREA)
-        x0 = int((r.shape[1] - w) * cx); y0 = int((r.shape[0] - h) * cy)
-        return r[y0:y0 + h, x0:x0 + w]
-    g = 8
-    c[:1180, :890] = fit(open_img[500:2250, 350:1450], 890, 1180)
-    studio = load(p(studio_name), (2216, 1632, 34))
-    c[:1180, 890 + g:] = fit(studio[150:1700, 300:2200], W - 890 - g, 1180)
-    c[1180 + g:, :] = fit(np.rot90(closed_img[600:3600, 700:2300], -1), W, H - 1180 - g)
-    return c
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     o2337 = open_in_slot("IMG_2337.PNG", [(735, 570), (1125, 570), (1125, 2100), (735, 2100)])
-    o2336 = open_in_slot("IMG_2336.HEIC", [(1170, 700), (1915, 700), (1915, 3560), (1170, 3560)], top=62)
-    c2335 = closed_in_slot()
-    for img, n in ((o2337, "IMG_2337_black.png"), (o2336, "IMG_2336_black.png"), (c2335, "IMG_2335_black.png")):
-        Image.fromarray(img).save(os.path.join(OUT, n))
-    Image.fromarray(collage(o2337, c2335, "IMG_2828.PNG")).save(os.path.join(OUT, "IMG_2338_black.jpg"), quality=95)
+    Image.fromarray(o2337).save(os.path.join(OUT, "IMG_2337_black.png"))
     print("ok")

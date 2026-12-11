@@ -1,6 +1,6 @@
-# KeyCase: Instagram draft (NOT POSTED)
+# KeyCase: Instagram post (POSTED)
 
-Status: **content approved (2026-12-11); not yet posted**. Nothing has been uploaded or published.
+Status: **posted from the Instagram app on 2026-12-10**: carousel https://www.instagram.com/p/DgyABrpHy0k/ and reel https://www.instagram.com/reel/DgyAn7RxmPi/. The posted captions were edited slightly in the app.
 
 ## 1. Carousel post (4:5, 1080×1350)
 
@@ -52,9 +52,9 @@ Add a location tag and 2–3 topic keywords in the caption text, such as "Kia So
 3. Side view of the case, showing the lock and tailgate buttons uncovered and accessible.
 4. Opposite side view of the slim case with the metal loop and leather strap.
 
-## 2. Sample reel (9:16, 1080×1920, 18 s, H.264)
+## 2. Reel (9:16, 1080×1920, 18 s, H.264)
 
-File: `KeyCase_reel_sample.mp4` · Suggested cover: `KeyCase_reel_cover.jpg`
+File: `KeyCase_reel_with_music.mp4` · Suggested cover: `KeyCase_reel_cover.jpg`
 
 | Time | Shot | On-screen text |
 |------|------|----------------|
@@ -76,7 +76,7 @@ File: `KeyCase_reel_sample.mp4` · Suggested cover: `KeyCase_reel_cover.jpg`
 - Mastered to −14 LUFS (Instagram's loudness level), AAC at 192 kbps.
 - The track is also saved on its own as `KeyCase_music_original.wav`.
 
-**B. `KeyCase_reel_sample.mp4` (silent) + a trending sound added in-app.** Commercial trending tracks are licensed only through Instagram's audio library, so they must be picked in the app, not baked into the file. Instrumentals trending this month that suit a premium audience:
+**B. A trending sound added in-app (not used; the silent copy was deleted on 2026-12-12).** Commercial trending tracks are licensed only through Instagram's audio library, so they must be picked in the app, not baked into the file. Instrumentals trending this month that suit a premium audience:
 
 - "Sudh Budh Khoyi (Love Instrumental)" by Twin Strings: Indian strings, elegant (seen trending mid-November; confirm it's still rising)
 - "Timeless (Instrumental)" by The Weeknd: sleek and modern, trending in early December

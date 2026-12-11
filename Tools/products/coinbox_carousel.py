@@ -1,39 +1,13 @@
-"""CoinBox carousel: six 4:5 (1080x1350) slides into Contents/CoinBox/Instagram_Draft."""
+"""CoinBox carousel: four 4:5 (1080x1350) slides into Contents/CoinBox/Instagram_Draft."""
 import os, sys
-import numpy as np, cv2
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from imgkit import load, grade, soft_extend, to_size, finish, studio_white, studio_extend
+from imgkit import load, grade, to_size, finish, studio_white, studio_extend
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "Contents", "CoinBox")
 EDITED = os.path.join(ROOT, "Edited")  # made by coinbox_black_sources.py
 SRC, OUT = ROOT, os.path.join(ROOT, "Instagram_Draft")
 W, H = 1080, 1350
 p = lambda n: os.path.join(SRC, n)
-
-
-def clean_mat(a):
-    """IMG_2335: remove crumbs and dust from the rubber mat of the neighbouring tray."""
-    x0, y0, x1, y1 = 2250, 1130, 2960, 1830
-    r = a[y0:y1, x0:x1].astype(int)
-    m = (((r[..., 0] - r[..., 2]) > 25) & (r.mean(-1) > 80)) | (r.mean(-1) > 125)
-    full = np.zeros(a.shape[:2], np.uint8)
-    full[y0:y1, x0:x1] = m * 255
-    full = cv2.dilate(full, np.ones((15, 15), np.uint8))
-    a = cv2.inpaint(a, full, 11, cv2.INPAINT_TELEA)
-    return clean_gloss_dust(a)
-
-
-def clean_gloss_dust(a):
-    """Remove small bright dust specks sitting on dark gloss plastic (icons and trim are larger/brighter areas)."""
-    g = cv2.cvtColor(a, cv2.COLOR_RGB2GRAY)
-    tophat = cv2.morphologyEx(g, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
-    dark = cv2.medianBlur(g, 41) < 45
-    m = ((tophat > 18) & dark).astype(np.uint8)
-    m[690:3500, 1040:1890] = 0  # leave the coin box (and its embossed lid) alone
-    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
-    keep = np.zeros(n, bool); keep[1:] = st[1:, cv2.CC_STAT_AREA] < 400
-    m = cv2.dilate((keep[lab] * 255).astype(np.uint8), np.ones((7, 7), np.uint8))
-    return cv2.inpaint(a, m, 7, cv2.INPAINT_TELEA)
 
 
 def crop45(a, cx, cy, w):
