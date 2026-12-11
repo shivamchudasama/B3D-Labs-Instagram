@@ -13,3 +13,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Generated intermediates (rebuild with Tools/products/coinbox_black_sources.py)
+Contents/*/Edited/
