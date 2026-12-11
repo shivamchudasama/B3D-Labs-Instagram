@@ -1,0 +1,18 @@
+# Normalise line endings for text files
+* text=auto
+
+# Media is stored as ordinary git blobs (decided 2026-12-11: no LFS quota to exhaust)
+*.[hH][eE][iI][cC] binary
+*.[jJ][pP][gG]     binary
+*.[jJ][pP][eE][gG] binary
+*.[pP][nN][gG]     binary
+*.[wW][eE][bB][pP] binary
+*.[aA][vV][iI][fF] binary
+*.[mM][pP]4        binary
+*.[mM][oO][vV]     binary
+*.[wW][aA][vV]     binary
+
+# CAD/print files go to LFS, per the 3D printing repo convention
+*.stl filter=lfs diff=lfs merge=lfs -text
+*.3mf filter=lfs diff=lfs merge=lfs -text
+*.pdf filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,18 @@
+{
+  "name": "b3d-instagram-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local MCP server exposing the Instagram API (Instagram Login) for the b3d.labs account",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "zod": "^3.25.0"
+  }
+}
