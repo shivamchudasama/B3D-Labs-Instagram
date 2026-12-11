@@ -4,7 +4,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from imgkit import load, grade, studio_white, studio_extend, STUDIO
 from reel_kit import view, ease, render_reel, W, H
-from coinbox_carousel import clean_mat, SRC, EDITED
+from coinbox_carousel import SRC, EDITED
 
 p = lambda n: os.path.join(SRC, n)
 e = lambda n: os.path.join(EDITED, n)
@@ -21,7 +21,6 @@ def studio(name, crop, margin=0.0):
 
 def main(out):
     fitted = grade(load(e("IMG_2337_black.png")), 1.05, 3)
-    angle = grade(clean_mat(load(e("IMG_2336_black.png"))), 1.06, 3, lift=4, gamma=1.08)
     coins = studio("IMG_2827.PNG", (60, 1752, 150, 2050))
     opened = studio("IMG_2828.PNG", (150, 1700, 420, 2140), 0.06)
     lid = studio("IMG_2829.PNG", (150, 1700, 120, 2180), 0.06)
@@ -31,7 +30,9 @@ def main(out):
     scenes = [
         (3.0, lambda q: view(fitted, 880, 1290 + 40 * q, fw / (1 + 0.14 * ease(q))),
          "Loose change, sorted.", "Custom coin box · B3D Labs"),
-        (3.0, lambda q: view(angle, 1520, 2130 - 100 * q, 1900 / (1 + 0.10 * ease(q))),
+        # second look at the same clean shot: closer, panning down the box towards the parking-brake buttons
+        # (IMG_2336 is no longer used: dust, scratches and glare on the console that the edit didn't fix)
+        (3.0, lambda q: view(fitted, 930 + 120 * ease(q), 1000 + 450 * ease(q), 960),
          "Made for its own slot", "drops right into the console"),
         (3.0, lambda q: view(coins, coins.shape[1] / 2, coins.shape[0] / 2, coins.shape[1] * (1 - 0.15 * ease(q))),
          "No more rattling change", None),
