@@ -8,6 +8,8 @@ Rebuild everything with `python Tools/products/coinbox_black_sources.py` (the in
 
 **Revision 3:** the closed in-car shot (IMG_2335, with the transplanted logo) is no longer used in the reel or the carousel, because the logo didn't look right. The carousel is now 4 slides.
 
+**Revision 4 (2026-12-12):** IMG_2336 is no longer used in the reel: even after the edit it showed dust, scratches, crumbs and glare on the console. The reel's second shot is now a closer pan over the clean IMG_2337 edit.
+
 ## 1. Carousel post (4:5, 1080×1350)
 
 | # | File | Source | Why |
@@ -17,7 +19,7 @@ Rebuild everything with `python Tools/products/coinbox_black_sources.py` (the in
 | 3 | `03_open_studio.jpg` | IMG_2828 | Open, studio |
 | 4 | `04_closed_lid.jpg` | IMG_2829 | Closed, embossed lid, studio |
 
-Left out: IMG_2334 and IMG_2339 (white prototype), IMG_2335 (closed in-car shot; logo didn't look right), IMG_2336 (same view as IMG_2337, with wiring and crumbs; used in the reel instead), IMG_2338 (collage; rebuilt as `Edited/IMG_2338_black.jpg`), IMG_2816 / 2817 / 2820 (unedited originals of the studio shots).
+Left out: IMG_2334 and IMG_2339 (white prototype), IMG_2335 (closed in-car shot; logo didn't look right), IMG_2336 (same view as IMG_2337, with wiring, dust and crumbs), IMG_2338 (collage; rebuilt as `Edited/IMG_2338_black.jpg`), IMG_2816 / 2817 / 2820 (unedited originals of the studio shots).
 
 Edits: prototype recoloured to black filament in the in-car shot (slide 1), cropped to 4:5, Gemini ✦ watermarks removed, studio backdrops evened to a clean white and extended (slides 2–4), light warm grade and sharpening.
 
@@ -63,12 +65,12 @@ Add 2–3 search keywords in the caption text too, such as "Kia coin holder", "c
 
 ## 2. Reel (9:16, 1080×1920, 18 s, H.264, 30 fps)
 
-File: `CoinBox_reel_with_music.mp4` (5.7 MB) · silent copy: `CoinBox_reel_silent.mp4` · suggested cover: `CoinBox_reel_cover.jpg`
+File: `CoinBox_reel_with_music.mp4` (6.5 MB) · silent copy: `CoinBox_reel_silent.mp4` · suggested cover: `CoinBox_reel_cover.jpg`
 
 | Time | Shot | On-screen text |
 |------|------|----------------|
 | 0–3 s | Open in the console slot, slow push-in | Loose change, sorted. · Custom coin box · B3D Labs |
-| 3–6 s | Open in the slot, second angle (IMG_2336, edited) | Made for its own slot · drops right into the console |
+| 3–6 s | Open in the slot, closer pan down the box towards the buttons (IMG_2337, edited) | Made for its own slot · drops right into the console |
 | 6–9 s | With coins (studio) | No more rattling change |
 | 9–12 s | Open (studio) | Designed & 3D printed · in-house, one by one |
 | 12–15 s | Closed lid, pull-back | Slim. Precise. Made to fit. |
