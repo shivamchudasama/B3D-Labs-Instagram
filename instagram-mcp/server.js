@@ -57,10 +57,18 @@ async function userId() {
   return (cachedUserId = (await ig("GET", "me", { fields: "user_id" })).user_id);
 }
 
-const ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
+// Never let the token reach the chat: Instagram's paging links (paging.next / previous) carry it in the URL.
+function redact(text) {
+  let out = text.replace(/(access_token(?:=|%3D))[^&"'\\\s]+/gi, "$1[hidden]");
+  const t = (process.env.IG_ACCESS_TOKEN || "").trim().replace(/^["']|["']$/g, "");
+  if (t) for (const form of new Set([t, encodeURIComponent(t)])) out = out.replaceAll(form, "[hidden]");
+  return out;
+}
+
+const reply = (text) => ({ content: [{ type: "text", text: redact(text) }] });
 const wrap = (fn) => async (args) => {
-  try { return ok(await fn(args)); }
-  catch (err) { return { isError: true, content: [{ type: "text", text: String(err.message || err) }] }; }
+  try { return reply(JSON.stringify(await fn(args), null, 2)); }
+  catch (err) { return { isError: true, ...reply(String(err.message || err)) }; }
 };
 
 const server = new McpServer({ name: "instagram", version: "0.1.0" });
