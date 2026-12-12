@@ -1,6 +1,9 @@
-# Kumiko Shivling: Instagram post (DRAFT, awaiting approval)
+# Kumiko Shivling: Instagram post (POSTED)
 
-Status: **not posted.** Prepared 2026-12-13. The carousel and the reel each need a go-ahead before publishing.
+Status: **posted** on 2026-12-13 through the API, with the captions below, from this repo at commit `f544917`.
+
+- Carousel: https://www.instagram.com/p/Dg3Z5wmJQrJ/
+- Reel: https://www.instagram.com/reel/Dg3Z65zhkqr/
 
 Rebuild from `Tools/products/`: `kumiko_shivling_carousel.py`, `kumiko_shivling_reel.py <silent.mp4>` and `kumiko_shivling_music.py <out.wav>`, then `reel_kit.mux()` (photo edits live in `kumiko_shivling_photos.py`).
 
@@ -94,11 +97,7 @@ Har Har Mahadev 🙏
 #Shivling #Kumiko #HomeDecor #3DPrinting #B3DLabs
 ```
 
-## 3. Before publishing
+## 3. Checklist
 
-- [ ] Approve the carousel (photos, order, caption)
-- [ ] Approve the reel (video, music, caption)
-- [ ] Decide on the end card's "car accessories" line for this product
-- [ ] Optional: swap in full-size photos first
-
-Timing idea: Monday is traditionally Shiva's day, so Monday 2026-12-14 suits this post.
+- [x] Carousel and reel approved (2026-12-13)
+- [ ] Add the carousel alt text in the app
