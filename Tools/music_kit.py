@@ -1,4 +1,4 @@
-"""B3D Labs music kit: synthesised instruments and mastering for original 18 s reel tracks.
+"""B3D Labs music kit: synthesised instruments and mastering for original reel tracks (up to 18 s).
 
 House style: warm downtempo lounge with Indian colour, 80 BPM (3 s bars, so every bar line lands on a reel
 cut), soft high end, no distortion. Used by Tools/products/*_music.py.
@@ -140,7 +140,7 @@ def verb(x, wet, ir):
 
 def write_wav(mix, path):
     """Fade the tail, normalise and save as 16-bit stereo."""
-    fade = np.ones(N)
+    fade = np.ones(len(mix))
     fade[-int(1.0 * SR):] = np.linspace(1, 0, int(1.0 * SR)) ** 1.5
     mix = mix * fade[:, None]
     mix = mix * (0.89 / np.abs(mix).max())

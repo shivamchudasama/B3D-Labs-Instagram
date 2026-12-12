@@ -69,7 +69,7 @@ def on_wall(a, corners, top=0, bottom=0, left=0, right=0):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-# ---------------------------------------------------------------- the five shots
+# ---------------------------------------------------------------- the shots
 
 PANEL = [(0.0305, 0.0325), (0.974, 0.0305), (0.9745, 0.9715), (0.0185, 0.9645)]     # frame corners, IMG_0885.jpeg
 IN_ROOM = [(0.3578, 0.2625), (0.6190, 0.2625), (0.6227, 0.6040), (0.3594, 0.6047)]  # same corners, IMG_0891
@@ -78,10 +78,6 @@ IN_ROOM = [(0.3578, 0.2625), (0.6190, 0.2625), (0.6227, 0.6040), (0.3594, 0.6047
 def front(size=1920):
     """Straight-on shot."""
     return grade(upscale(load_srgb("IMG_0885.jpeg"), size), 1.05, 1)
-
-
-def detail(size=2560):
-    return grade(upscale(load_srgb("IMG_0890.jpeg"), size), 1.05, 2)
 
 
 def from_right(size=2560):

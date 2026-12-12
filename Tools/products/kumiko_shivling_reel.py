@@ -1,7 +1,7 @@
-"""Kumiko Shivling reel (silent): five 3 s scenes (cuts land on the music's bar lines) + the standard end card.
+"""Kumiko Shivling reel (silent, 15 s): four 3 s scenes (cuts land on the music's bar lines) + the standard end card.
 
 Captions always sit on plain wall, never on the Shivling: the subject is sacred, so no text may cover it.
-Scenes 2-5 show the photo in the lower 3:4 of the frame under a wall-coloured band that holds the caption.
+Scenes 2-4 show the photo in the lower 3:4 of the frame under a wall-coloured band that holds the caption.
 """
 import os, sys
 import numpy as np, cv2
@@ -41,17 +41,14 @@ def main(out):
     scenes = [
         (3.0, lambda q: view(front, fw / 2, fh / 2, fw * (1 - 0.05 * ease(q))),
          "Devotion, in geometry.", "Kumiko-style Shivling · B3D Labs"),
-        (3.0, under_band(k.detail(), (0.40, 0.60, 0.80), (0.50, 0.50, 1.0)),
-         "One triangle at a time", "inspired by Japanese kumiko lattice"),
         (3.0, under_band(k.from_right(), (0.5, 0.5, 1.0), (0.42, 0.46, 0.86)),
-         "Depth that plays with light", None),
+         "Depth that plays with light", "inspired by Japanese kumiko lattice"),
         (3.0, under_band(k.from_left(), (0.56, 0.48, 0.86), (0.5, 0.5, 1.0)),
          "Designed & 3D printed", "in-house at B3D Labs"),
         (3.0, under_band(k.in_room(), (0.489, 0.545, 0.66), (0.489, 0.6075, 0.785)),
          "A quiet presence at home", None),
     ]
-    print("seconds", render_reel(scenes, out, stills=(45, 80, 100, 135, 170, 190, 225, 260, 280, 315, 350, 370, 405,
-                                                      440, 511)))
+    print("seconds", render_reel(scenes, out, stills=(45, 70, 115, 135, 165, 205, 225, 255, 295, 315, 345, 420)))
 
 
 if __name__ == "__main__":
