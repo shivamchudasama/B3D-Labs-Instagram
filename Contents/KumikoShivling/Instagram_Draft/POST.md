@@ -121,12 +121,11 @@ Edits:
 - **Set:** the ceiling tiles and red lamps above the panel are replaced with plain wall, and the wall there is brightened. The panel itself is only re-framed and graded.
 - **Sound:** the clip's own audio (near silent) is replaced by an original 12 s track in the same raga and style as the first reel; it builds with the pull-back and a temple bell marks the reveal.
 
-### Song instead of the original track
+### Song
 
-`KumikoShivling_pullback_reel_no_music.mp4` is the same reel without sound, for adding a Shiva song. The whole panel is revealed at about 6 s, so start the song 6 s before its main line.
+**Chosen (2026-12-14): "Aghori" by Prateek Gandhi**, `audio_id` 427623904483906, from Instagram's library through the API. Post `KumikoShivling_pullback_reel_no_music.mp4` with it. The song opens softly and lifts at about 5 s, just as the whole panel comes into view (if Instagram plays it from its beginning; the API has no start-point setting and no preview).
 
-- **Well-known song, added in the Instagram app:** "Namo Namo" (Kedarnath) suits the slow reveal best. Others: Har Har Shambhu, Shiv Tandav Stotram, Nirvana Shatakam. Instagram's library is meant for personal, non-commercial use, and this reel promotes a product, so it could be muted. The API's music search doesn't offer these songs.
-- **Shiva-themed song from the API's music search** (attach with `audio_id`; the start point can't be chosen): Mahashivay, Moin - Tapan (2093100890871303); Shivoham, Satish Raghunathan (2169052376759605); Kashi Mera Naam, Priyabrata Panigrahi (209433630380788); Namah Shivaya, Yemanjo (390965352372264). These aren't trending songs, and nobody has listened to them yet.
+The version with the original track stays as a fallback.
 
 ### Caption
 
