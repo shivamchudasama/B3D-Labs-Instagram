@@ -1,4 +1,4 @@
-# Kumiko Shivling: Instagram post (POSTED)
+# Kumiko Shivling: Instagram post (POSTED) and pull-back reel (DRAFT, section 4)
 
 Status: **posted** on 2026-12-13 through the API, with the captions below, from this repo at commit `f544917`.
 
@@ -101,3 +101,36 @@ Har Har Mahadev 🙏
 
 - [x] Carousel and reel approved (2026-12-13)
 - [ ] Add the carousel alt text in the app
+
+## 4. Pull-back reel (9:16, 1080×1920, 12 s, H.264, 30 fps): DRAFT, not posted
+
+File: `KumikoShivling_pullback_reel_with_music.mp4` · cover: `KumikoShivling_pullback_reel_cover.jpg` · music: `KumikoShivling_pullback_music_original.wav`
+
+Made from the handheld 4K clip `IMG_0886.MOV`. Rebuild: `kumiko_shivling_pullback.py <silent.mp4>` and `kumiko_shivling_pullback_music.py <out.wav>`, then `reel_kit.mux()`.
+
+| Time | Shot | On-screen text |
+|------|------|----------------|
+| 0–6 s | One continuous pull-back from a lattice macro to the whole panel | none (text never covers the Shivling) |
+| 6–9 s | The whole panel, level and centred, above the sofa | Devotion, in geometry. · Kumiko-style Shivling · B3D Labs |
+| 9–12 s | **Standard end card** | B3D LABS · Custom 3D-printed car accessories · DM us to order yours |
+
+Edits:
+
+- **Camera:** the panel is tracked in every frame and re-shot by a virtual camera, so the shake, tilt and uneven zoom are gone.
+- **Colour:** white balance evened out from macro to wide, the phone's purple cast on the blue removed, contrast and a light vignette added.
+- **Set:** the ceiling tiles and red lamps above the panel are replaced with plain wall, and the wall there is brightened. The panel itself is only re-framed and graded.
+- **Sound:** the clip's own audio (near silent) is replaced by an original 12 s track in the same raga and style as the first reel; it builds with the pull-back and a temple bell marks the reveal.
+
+### Caption
+
+```
+Hundreds of small triangles. One sacred form. 🔱
+Watch it come together: a Shivling wall panel inspired by Japanese kumiko lattice, designed and 3D printed in-house.
+DM us to order yours 📩
+
+Har Har Mahadev 🙏
+
+#Shivling #Kumiko #WallArt #3DPrinted #B3DLabs
+```
+
+- [ ] Reel approved for posting

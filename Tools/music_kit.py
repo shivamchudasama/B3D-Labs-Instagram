@@ -121,6 +121,27 @@ def bass(m, dur):
     return s * env * 0.55
 
 
+def bell(m, dur=5.0, vel=1.0):
+    """Temple bell: inharmonic partials, the high ones dying first; soft strike."""
+    t = np.arange(int(dur * SR)) / SR
+    f = mtof(m)
+    s = sum(a * np.sin(2 * np.pi * f * h * t) * np.exp(-t / d)
+            for h, a, d in ((0.5, 0.5, 2.2), (1, 1.0, 1.8), (1.003, 0.5, 1.8), (1.19, 0.35, 1.1), (1.5, 0.2, 0.9),
+                            (2.0, 0.35, 0.7), (2.67, 0.12, 0.35)))
+    return filt(s * np.minimum(1, t / 0.006), "low", 3500) * np.minimum(1, (t[-1] - t) / 0.4) * vel * 0.2
+
+
+def tanpura(m, dur=3.2, vel=1.0):
+    """Drone string: slow bloom of overtones after the pluck."""
+    t = np.arange(int(dur * SR)) / SR
+    f = mtof(m)
+    s = 0
+    for h in range(1, 9):
+        bloom = np.exp(-((t - 0.09 * h) / 0.8) ** 2) * 0.7 + 0.3
+        s = s + np.sin(2 * np.pi * f * h * t + h) * bloom * np.exp(-t / 1.6) / h ** 1.1
+    return filt(s * np.minimum(1, t / 0.03) * np.minimum(1, (t[-1] - t) / 0.4), "low", 2600) * vel * 0.16
+
+
 # ---------------------------------------------------------------- space and master
 
 def make_ir():
