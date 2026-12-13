@@ -1,4 +1,4 @@
-# Kumiko Shivling: Instagram post (POSTED) and pull-back reel (DRAFT, section 4)
+# Kumiko Shivling: Instagram post and pull-back reel (both POSTED)
 
 Status: **posted** on 2026-12-13 through the API, with the captions below, from this repo at commit `f544917`.
 
@@ -102,7 +102,9 @@ Har Har Mahadev 🙏
 - [x] Carousel and reel approved (2026-12-13)
 - [ ] Add the carousel alt text in the app
 
-## 4. Pull-back reel (9:16, 1080×1920, 12 s, H.264, 30 fps): DRAFT, not posted
+## 4. Pull-back reel (9:16, 1080×1920, 12 s, H.264, 30 fps): POSTED
+
+Posted on 2026-12-14 (IST) through the API with the song "Aghori" and the caption below, from commit `85316c9`: https://www.instagram.com/reel/Dg5lGbhqkVc/
 
 File: `KumikoShivling_pullback_reel_with_music.mp4` · cover: `KumikoShivling_pullback_reel_cover.jpg` · music: `KumikoShivling_pullback_music_original.wav`
 
@@ -139,4 +141,4 @@ Har Har Mahadev 🙏
 #Shivling #Kumiko #WallArt #3DPrinted #B3DLabs
 ```
 
-- [ ] Reel approved for posting
+- [x] Reel approved and posted (2026-12-14)
