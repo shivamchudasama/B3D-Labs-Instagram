@@ -164,6 +164,28 @@ server.tool(
 // ---------- Draft (not visible on Instagram) ----------
 
 server.tool(
+  "search_audio",
+  "Search Instagram's audio library for a song or original sound to attach to a Reel. Without a query it returns what is trending. " +
+    "Read-only. Only audio Meta has cleared for third-party use is returned, so the choice can differ from the app. Needs an EAA (Unified/Facebook login) token.",
+  {
+    query: z.string().optional().describe("Song title, artist or keyword; omit for trending audio"),
+    audio_type: z.enum(["music", "original_sound"]).default("music"),
+  },
+  wrap(async ({ query, audio_type }) => {
+    if (!isFacebookToken()) throw new Error("The Audio API does not support Instagram Login (IG...) tokens.");
+    const { audio = [], ...rest } = await ig("GET", "ig_audio", { audio_type, user_id: await userId(), search_query: query });
+    return {
+      audio: audio.map((a) => ({
+        audio_id: a.audio_id, title: a.title, artist: a.display_artist ?? a.ig_username,
+        seconds: a.duration_in_ms && Math.round(a.duration_in_ms / 1000), ads_eligible: a.is_ads_eligible,
+        listen: a.on_platform_audio_preview_link, download_url: a.download_url,
+      })),
+      ...(rest.error ? { error: rest.error } : {}),
+    };
+  }),
+);
+
+server.tool(
   "create_post_draft",
   "Create an UNPUBLISHED media container. Nothing appears on Instagram until publish_container is called with the returned id. " +
     "Media must be at publicly reachable https URLs (JPEG for images). One image_url = single image post; 2-10 = carousel; video_url = reel.",
@@ -174,12 +196,19 @@ server.tool(
     cover_url: z.string().url().optional().describe("Reel cover image URL"),
     share_to_feed: z.boolean().optional().describe("Reel: also show in the main feed grid"),
     alt_text: z.string().optional().describe("Alt text for a single image post"),
+    audio_id: z.string().optional().describe("Reel: song or sound to attach, from search_audio. The start point can't be chosen and the result can't be previewed"),
+    audio_volume: z.number().int().min(1).max(100).optional().describe("Reel: volume of the attached audio (default 100)"),
+    video_volume: z.number().int().min(1).max(100).optional().describe("Reel: volume of the video's own sound when audio_id is set (default 100)"),
   },
-  wrap(async ({ caption, image_urls = [], video_url, cover_url, share_to_feed, alt_text }) => {
+  wrap(async ({ caption, image_urls = [], video_url, cover_url, share_to_feed, alt_text, audio_id, audio_volume, video_volume }) => {
     const id = await userId();
+    if (audio_id && !video_url) throw new Error("audio_id works for reels (video_url) only.");
     if (video_url && image_urls.length) throw new Error("Give either image_urls or video_url, not both.");
     if (video_url) {
-      const c = await ig("POST", `${id}/media`, { media_type: "REELS", video_url, cover_url, caption, share_to_feed });
+      const c = await ig("POST", `${id}/media`, {
+        media_type: "REELS", video_url, cover_url, caption, share_to_feed,
+        audio_configuration: audio_id && JSON.stringify({ audio_id, audio_volume, video_volume }),
+      });
       return { container_id: c.id, kind: "reel", note: "Video is processing. Poll check_container_status until FINISHED, then publish_container." };
     }
     if (image_urls.length === 1) {
