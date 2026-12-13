@@ -125,7 +125,7 @@ Edits:
 
 ### Song
 
-**Chosen (2026-12-14): "Aghori" by Prateek Gandhi**, `audio_id` 427623904483906, from Instagram's library through the API. Post `KumikoShivling_pullback_reel_no_music.mp4` with it. The song opens softly and lifts at about 5 s, just as the whole panel comes into view (if Instagram plays it from its beginning; the API has no start-point setting and no preview).
+**Chosen (2026-12-14): "Aghori" by Prateek Gandhi**, `audio_id` 427623904483906, from Instagram's library through the API. Post `KumikoShivling_pullback_reel_no_music.mp4` with it. The song opens softly and lifts at about 5 s, just as the whole panel comes into view (checked on the live reel: songs attached through the API play from their beginning).
 
 The version with the original track stays as a fallback.
 
