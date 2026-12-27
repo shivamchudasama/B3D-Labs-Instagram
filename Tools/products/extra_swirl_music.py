@@ -1,7 +1,7 @@
-"""Original 20.5 s instrumental for the Extra Swirl 5-in-1 reel (B3D Labs owns it; no licence needed).
+"""Original 20.9 s instrumental for the Extra Swirl 5-in-1 reel (B3D Labs owns it; no licence needed).
 
 House style (warm lounge, bansuri-style flute, Rhodes-style keys, soft tabla, round bass, soft high end), a little
-lighter and livelier: D major at 96 BPM. A rising santoor note marks each of the five fidgets (D F# A B D), and
+lighter and livelier: D major at 94 BPM. A rising santoor note marks each of the five fidgets (D F# A B D), and
 soft percussion follows the moves on screen: ticks for the dial, knocks for the lever and tray, a flutter for the fan.
 
 Cuts (extra_swirl_reel.py) fall on beats 4, 7, 10, 13, 16, 20, 24 and 28; the drums stop on the end card (beat 28).
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from music_kit import (SR, rng, mtof, filt, add, santoor, rhodes, flute, tabla_na, tabla_ge, soft_kick, snap, shaker,
                        bass, make_ir, verb, write_wav)
 
-BEAT = 0.625
+BEAT = 60 / 94
 END = 28                                  # the end card's first beat
 SECONDS = END * BEAT + 3.0
 N = int(SR * SECONDS)
@@ -83,7 +83,7 @@ for b, v in ((3.0, 0.35), (3.5, 0.45), (3.75, 0.5)):    # pick-up into the groov
 add(perc, tabla_ge(0.7), b2t(END))
 
 
-# ---------------------------------------------------------------- the moves on screen (times in seconds)
+# ---------------------------------------------------------------- the moves on screen (each shot's first beat + seconds into the shot)
 def tick(f, dur=0.09, vel=1.0):
     """Small wooden tick."""
     t = np.arange(int(dur * SR)) / SR
@@ -101,13 +101,13 @@ def flutter(dur=0.95):
 
 for k in range(7):                        # dial, beats 5.25 to 6.75
     add(moves, tick(1150 + 60 * (k % 2), vel=0.55 + 0.1 * (k % 2)), b2t(5.25 + 0.25 * k), pan=-0.15)
-add(moves, tick(520, 0.14, 1.1), 5.00, pan=-0.1)        # lever down, lever up
-add(moves, tick(760, 0.12, 0.9), 5.72, pan=-0.1)
+add(moves, tick(520, 0.14, 1.1), b2t(7) + 0.64, pan=-0.1)        # lever down, lever up
+add(moves, tick(760, 0.12, 0.9), b2t(7) + 1.36, pan=-0.1)
 for k, m in enumerate([69, 71, 74, 76, 78, 76]):         # swirl: a small turning figure
     add(moves, santoor(m, 0.8, 0.45), b2t(10.75 + 0.25 * k), pan=-0.2 + 0.08 * k)
-add(moves, tick(480, 0.14, 1.0), 8.98, pan=-0.2)        # tray out, tray in
-add(moves, tick(620, 0.14, 1.0), 9.46, pan=-0.05)
-for t in (10.81, 11.33):                         # fan flicks
+add(moves, tick(480, 0.14, 1.0), b2t(13) + 0.86, pan=-0.2)        # tray out, tray in
+add(moves, tick(620, 0.14, 1.0), b2t(13) + 1.34, pan=-0.05)
+for t in (b2t(16) + 0.86, b2t(16) + 1.38):                         # fan flicks
     add(moves, flutter(), t, pan=0.2)
 
 # ---------------------------------------------------------------- mix

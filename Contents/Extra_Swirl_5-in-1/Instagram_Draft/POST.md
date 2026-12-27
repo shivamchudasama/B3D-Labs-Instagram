@@ -1,6 +1,6 @@
 # Extra Swirl 5-in-1: Instagram post (DRAFT)
 
-Status: **draft, not posted.** Waiting for approval of the carousel and the reel.
+Status: **draft, not posted.** Both wait until the user has seen the reel with the song.
 
 Rebuild from `Tools/products/`: `extra_swirl_carousel.py`, `extra_swirl_reel.py <silent.mp4>` (`--cover` for the cover) and `extra_swirl_music.py <out.wav>`, then `reel_kit.mux()`.
 
@@ -29,29 +29,34 @@ Edits:
 ### Caption
 
 ```
-A tiny soft-serve machine that never runs out. 🍦
+POV: your desk just got its own ice cream machine. 🍦
 
-Meet Extra Swirl: five fidgets in one, small enough to sit in your palm. Designed and 3D printed in-house at B3D Labs.
+Meet Extra Swirl, a palm-sized 3D printed fidget toy with five satisfying moves:
 
-▫️ Turn the dial
-▫️ Pull the lever
-▫️ Twist the swirl
-▫️ Slide the tray
-▫️ Spin the fan
+1️⃣ Turn the dial
+2️⃣ Pull the lever
+3️⃣ Twist the swirl
+4️⃣ Slide the tray
+5️⃣ Spin the fan
 
-For the desk, the long call, or the friend who can't sit still. DM us to order yours 📩
+Designed and 3D printed in-house at B3D Labs.
 
-👉 Swipe for a closer look. Which one would you reach for first?
+For long calls, busy hands and anyone who clicks their pen through every meeting. It makes a lovely New Year gift too. 🎁
 
-#FidgetToy #DeskToy #3DPrinted #GiftIdeas #B3DLabs
+💬 Which one would you reach for first, 1 to 5?
+📤 Send this to the friend who can't sit still
+📩 DM us to order yours
+
+#FidgetToys #DeskSetup #3DPrinting #GiftIdeas #B3DLabs
 ```
 
 ### Hashtags
 
 Instagram allows at most 5 per post.
 
-- **In the caption:** `#FidgetToy` `#DeskToy` `#3DPrinted` `#GiftIdeas` `#B3DLabs`
-- **Swap-ins:** `#DeskAccessories` `#DeskSetup` `#StressRelief` `#SoftServe` `#IceCreamLover` `#3DPrinting` `#MadeInIndia`
+- **Carousel:** `#FidgetToys` `#DeskSetup` `#3DPrinting` `#GiftIdeas` `#B3DLabs`
+- **Reel:** `#FidgetToys` `#OddlySatisfying` `#DeskToy` `#3DPrinted` `#B3DLabs`
+- **Swap-ins:** `#DeskAccessories` `#SatisfyingVideos` `#SoftServe` `#IceCreamLover` `#MadeInIndia` `#SmallBusinessIndia`
 
 ### Alt text (add in the app: Edit → Accessibility; the API tool can't set it on carousels)
 
@@ -62,21 +67,21 @@ Instagram allows at most 5 per post.
 5. Close-up of the yellow swirl in its green cup on the slatted green tray.
 6. The toy under a spotlight on dark wood, with a black background.
 
-## 2. Reel (9:16, 1080×1920, 20.5 s, H.264, 30 fps)
+## 2. Reel (9:16, 1080×1920, 20.9 s, H.264, 30 fps)
 
-File: `ExtraSwirl_reel_with_music.mp4` · cover: `ExtraSwirl_reel_cover.jpg`
+File to post: `ExtraSwirl_reel_no_music.mp4` with the song below · cover: `ExtraSwirl_reel_cover.jpg` · backup with the original track: `ExtraSwirl_reel_with_music.mp4`
 
 | Time | Shot | Source | On-screen text |
 |------|------|--------|----------------|
-| 0–2.5 s | The toy in the palm, slow push-in | IMG_2966 (photo) | One tiny machine. · Five ways to fidget · B3D Labs |
-| 2.5–4.4 s | Turning the dial | IMG_2969 | 1 · Turn the dial |
-| 4.4–6.3 s | Pulling the lever | IMG_2970 | 2 · Pull the lever |
-| 6.3–8.1 s | Twisting the swirl (slowed to 64%) | IMG_2969 | 3 · Twist the swirl |
-| 8.1–10 s | Sliding the tray out and in | IMG_2969 | 4 · Slide the tray |
-| 10–12.5 s | Flicking the fan | IMG_2969 | 5 · Spin the fan |
-| 12.5–15 s | Close-up gliding from the swirl up to the dial | IMG_2978 (photo) | none |
-| 15–17.5 s | Under the spotlight, slow push-in | IMG_2982 (photo) | A little joy for your desk · Designed & 3D printed in-house at B3D Labs |
-| 17.5–20.5 s | **Standard end card** | | B3D LABS · Custom 3D-printed car accessories · DM us to order yours |
+| 0–2.6 s | The toy in the palm, slow push-in | IMG_2966 (photo) | One tiny machine. · Five ways to fidget · B3D Labs |
+| 2.6–4.5 s | Turning the dial | IMG_2969 | 1 · Turn the dial |
+| 4.5–6.4 s | Pulling the lever | IMG_2970 | 2 · Pull the lever |
+| 6.4–8.3 s | Twisting the swirl (slowed to 63%) | IMG_2969 | 3 · Twist the swirl |
+| 8.3–10.2 s | Sliding the tray out and in | IMG_2969 | 4 · Slide the tray |
+| 10.2–12.8 s | Flicking the fan | IMG_2969 | 5 · Spin the fan |
+| 12.8–15.3 s | Close-up gliding from the swirl up to the dial | IMG_2978 (photo) | none |
+| 15.3–17.9 s | Under the spotlight, slow push-in | IMG_2982 (photo) | A little joy for your desk · Designed & 3D printed in-house at B3D Labs |
+| 17.9–20.9 s | **Standard end card** | | B3D LABS · Custom 3D-printed car accessories · DM us to order yours |
 
 Clips not used: IMG_2964 (a small child's hands; worn floor), IMG_2972 and 2974 (camera still moving into place or out of focus), IMG_2973, 2975, 2976 and 2977 (walking round the toy: shaky, and out of focus or blurred in places). In IMG_2969 someone with a phone comes into the background during the lever move, so that move comes from IMG_2970.
 
@@ -91,27 +96,41 @@ Edits:
 
 The end card's tagline says "car accessories", which doesn't describe this product; it is unchanged because the card is a fixed standard.
 
-### Music
+### Song
 
-`ExtraSwirl_music_original.wav`: an original 20.5 s instrumental owned by B3D Labs, so there's no copyright risk, and it works if the reel is published through the API.
+**Proposed (2026-12-27): "Flavor Town" by Jumbo (feat. Plum Soul)**, `audio_id` 3945133165775800, from the trending list of Instagram's library for business accounts. It is attached through the API when the reel is created, so the licence is Instagram's; the song itself must never be saved in this repo or baked into the file.
 
-- House style (bansuri-style flute, Rhodes-style keys, soft tabla, round bass, soft high end), a little livelier for a toy: D major, 96 BPM instead of 80.
+- API songs always play from their first second. This one grooves from the first beat, runs at exactly 94 BPM, and moves into a new section on the beat where the end card appears, so the reel was re-cut to it: every cut lands on a beat.
+- Its high end is as soft as the approved KeyCase track's (2–5 kHz at −25 dB against −26).
+- Checked and passed over: Minty and In Motion (quiet for the first 8–12 s), Sunny Rays (122 BPM, doesn't fit the cut), Laser Disco and Rockin Phin (much harsher).
+
+### Backup music
+
+`ExtraSwirl_music_original.wav`: an original 20.9 s instrumental owned by B3D Labs, so there's no copyright risk, and it works if the reel is published through the API.
+
+- House style (bansuri-style flute, Rhodes-style keys, soft tabla, round bass, soft high end), a little livelier for a toy: D major, 94 BPM instead of 80, so it fits the same cut.
 - A rising santoor note marks each of the five fidgets, and soft percussion follows the moves: ticks for the dial, knocks for the lever and tray, a flutter for the fan. These are composed sounds, not recordings of the toy.
 - Mastered to −14.0 LUFS, true peak −1.5 dB, AAC 192 kbps.
 
 ### Reel caption
 
 ```
-One tiny machine, five ways to fidget. 🍦
-Turn it, pull it, twist it, slide it, spin it. Designed and 3D printed in-house at B3D Labs.
-DM us to order yours 📩
+Wait for the fan. 🍦
 
-#FidgetToy #DeskToy #Satisfying #3DPrinting #B3DLabs
+One tiny ice cream machine, five ways to fidget. Turn it, pull it, twist it, slide it, spin it.
+
+Designed and 3D printed in-house at B3D Labs.
+
+💬 Which move is your favourite, 1 to 5?
+📤 Send this to your pen-clicking colleague
+📩 DM us to order yours
+
+#FidgetToys #OddlySatisfying #DeskToy #3DPrinted #B3DLabs
 ```
 
 ## 3. Before publishing
 
-- [ ] Approve the carousel (photo order, labels on slide 2, caption)
-- [ ] Approve the reel (cut, music, caption)
+- [x] Carousel approved (2026-12-27)
+- [ ] Approve the reel with the song, and the new captions
 - [x] Design credit: it is B3D Labs' own design (confirmed 2026-12-27), so the captions and the reel say "designed and 3D printed in-house"
 - [ ] Add the carousel alt text in the app

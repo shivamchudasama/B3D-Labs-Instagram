@@ -1,9 +1,10 @@
-"""Extra Swirl 5-in-1 reel (silent, 20.5 s): photo hook, the five fidgets, two photo close-ups, end card.
+"""Extra Swirl 5-in-1 reel (silent, 20.9 s): photo hook, the five fidgets, two photo close-ups, end card.
 
     python Tools/products/extra_swirl_reel.py <silent.mp4>
     python Tools/products/extra_swirl_reel.py --cover        # only the cover image (from IMG_2967)
 
-Cuts land on the beats of extra_swirl_music.py (96 BPM).
+Cuts land on the beat at 94 BPM: the tempo of the song it is posted with ("Flavor Town", from Instagram's library, which
+starts on the reel's first frame and changes section on the end card) and of the original track, extra_swirl_music.py.
 
 Steadiness: in the action clips the camera hardly moves; it is the hand holding the toy that wobbles. So the background
 stays where it was filmed, and only the toy and the hand under it are moved onto a smooth path (the correction fades
@@ -22,7 +23,7 @@ from PIL import Image
 from reel_kit import ROOT, W, H, FPS, caption, ease, render_reel, view
 
 SRC = os.path.join(ROOT, "Contents", "Extra_Swirl_5-in-1")
-BEAT = 0.625
+BEAT = 60 / 94
 TW = 540                       # tracking is done on frames of this width; all coordinates below use it
 CREAM = (3.0, 19.5)            # Lab a, b of the cream filament in neutral light (as in the carousel)
 
@@ -33,15 +34,15 @@ CREAM = (3.0, 19.5)            # Lab a, b of the cream filament in neutral light
 #   of the photo; headroom: background added above it; depth: how much faster than its background the subject comes closer
 SHOTS = [
     dict(kind="photo", photo="in_hand", beats=4, path=((0.455, 0.50, 0.82), (0.455, 0.545, 0.765)), headroom=0.10, depth=0.045),
-    dict(kind="hold", clip="IMG_2969", t=0.42, beats=3, smooth=18, toy=(120, 230, 450, 700),
+    dict(kind="hold", clip="IMG_2969", t=0.40, beats=3, smooth=18, toy=(120, 230, 450, 700),
          rigid=[(155, 360), (310, 350), (320, 255), (448, 255), (455, 620), (300, 690), (130, 690), (200, 500), (155, 480)], body=(310, 270, 395, 560),
          hand=[(120, 230), (450, 230), (560, 540), (430, 780), (250, 1000), (-20, 1000), (-20, 640), (90, 600)],
          view=((0, 0, 520), (6, 24, 500)), L=57),
-    dict(kind="hold", clip="IMG_2970", t=5.20, beats=3, smooth=18, toy=(170, 230, 540, 700),
+    dict(kind="hold", clip="IMG_2970", t=5.18, beats=3, smooth=18, toy=(170, 230, 540, 700),
          rigid=[(212, 235), (505, 235), (505, 610), (330, 645), (205, 645), (255, 470), (212, 445)], body=(340, 270, 440, 560),
          hand=[(160, 220), (545, 220), (580, 560), (560, 760), (330, 1000), (-20, 1000), (-20, 640), (140, 560)],
          view=((14, 10, 526), (28, 34, 505)), L=57),
-    dict(kind="hold", clip="IMG_2969", t=6.47, beats=3, speed=0.64, smooth=18, toy=(80, 290, 420, 760),
+    dict(kind="hold", clip="IMG_2969", t=6.47, beats=3, speed=0.63, smooth=18, toy=(80, 290, 420, 760),
          rigid=[(118, 320), (365, 305), (390, 660), (230, 690), (210, 560), (75, 550), (75, 440), (118, 430)], body=(290, 330, 385, 600),
          hand=[(70, 290), (430, 290), (520, 620), (400, 800), (240, 1000), (-20, 1000), (-20, 700), (60, 640)],
          view=((0, 20, 520), (0, 44, 500)), L=57),
@@ -49,7 +50,7 @@ SHOTS = [
          rigid=[(285, 350), (530, 350), (530, 715), (300, 715), (300, 580), (245, 570), (245, 440), (285, 430)], body=(370, 350, 455, 640),
          hand=[(120, 310), (510, 310), (560, 640), (480, 820), (300, 1000), (-20, 1000), (-20, 700), (90, 640)],
          view=((0, 14, 508), (4, 32, 494)), L=57),
-    dict(kind="hold", clip="IMG_2969", t=11.45, beats=4, smooth=20, toy=(40, 320, 400, 790),
+    dict(kind="hold", clip="IMG_2969", t=11.40, beats=4, smooth=20, toy=(40, 320, 400, 790),
          rigid=[(85, 350), (200, 350), (235, 560), (350, 575), (350, 775), (80, 775), (85, 560)], body=(250, 360, 345, 660),
          hand=[(20, 320), (410, 320), (500, 640), (420, 830), (260, 1000), (-20, 1000), (-20, 700), (20, 640)],
          view=((0, 20, 520), (0, 52, 492)), L=57),
