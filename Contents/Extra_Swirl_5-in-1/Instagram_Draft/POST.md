@@ -1,6 +1,8 @@
-# Extra Swirl 5-in-1: Instagram post (DRAFT)
+# Extra Swirl 5-in-1: Instagram post (carousel POSTED, reel with the user)
 
-Status: **draft, not posted.** Both wait until the user has seen the reel with the song.
+Status: **carousel posted** on 2026-12-27 through the API, with the caption below, from commit `3eb9a87`: https://www.instagram.com/p/DhdQm5rl0-W/
+
+**Reel not posted by Claude:** the user adds the audio and posts it from the Instagram app, using `ExtraSwirl_reel_no_music.mp4`, `ExtraSwirl_reel_cover.jpg` and the reel caption below.
 
 Rebuild from `Tools/products/`: `extra_swirl_carousel.py`, `extra_swirl_reel.py <silent.mp4>` (`--cover` for the cover) and `extra_swirl_music.py <out.wav>`, then `reel_kit.mux()`.
 
@@ -134,6 +136,6 @@ Designed and 3D printed in-house at B3D Labs.
 ## 3. Before publishing
 
 - [x] Carousel approved (2026-12-27)
-- [ ] Approve the reel with the song, and the new captions
+- [ ] Reel: the user adds the audio and posts it in the app
 - [x] Design credit: it is B3D Labs' own design (confirmed 2026-12-27), so the captions and the reel say "designed and 3D printed in-house"
 - [ ] Add the carousel alt text in the app
