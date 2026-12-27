@@ -4,7 +4,7 @@ House style (warm lounge, bansuri-style flute, Rhodes-style keys, soft tabla, ro
 lighter and livelier: D major at 96 BPM. A rising santoor note marks each of the five fidgets (D F# A B D), and
 soft percussion follows the moves on screen: ticks for the dial, knocks for the lever and tray, a flutter for the fan.
 
-Cuts (extra_swirl_reel.py) fall on beats 5, 9, 12, 15, 19, 24 and 28; the drums stop on the end card (beat 28).
+Cuts (extra_swirl_reel.py) fall on beats 4, 7, 10, 13, 16, 20, 24 and 28; the drums stop on the end card (beat 28).
 """
 import os, sys
 import numpy as np
@@ -46,7 +46,7 @@ add(low, bass(38, 2.8), b2t(END), gain=0.9)
 # ---------------------------------------------------------------- santoor: one rising note per fidget
 for k, m in enumerate([62, 66, 69, 73, 76]):
     add(keys, santoor(m, 1.3, 0.8 - 0.07 * k), b2t(0.25 + 0.25 * k), pan=-0.2 + 0.1 * k)
-for b, m in ((5, 74), (9, 78), (12, 81), (15, 83), (19, 86)):
+for b, m in ((4, 74), (7, 78), (10, 81), (13, 83), (16, 86)):
     add(keys, santoor(m, 1.5, 1.15), b2t(b), pan=-0.1)
     add(keys, santoor(m - 12, 1.5, 0.7), b2t(b), pan=0.15)
 for k, m in enumerate([86, 83, 81, 78, 74]):
@@ -99,15 +99,15 @@ def flutter(dur=0.95):
     return s * np.minimum(1, t / 0.03) * np.exp(-t / 0.38) * 0.28
 
 
-for k in range(11):                       # dial, beats 5.75 to 8.25
-    add(moves, tick(1150 + 60 * (k % 2), vel=0.55 + 0.1 * (k % 2)), b2t(5.75 + 0.25 * k), pan=-0.15)
-add(moves, tick(520, 0.14, 1.1), 6.26, pan=-0.1)        # lever down, lever up
-add(moves, tick(760, 0.12, 0.9), 7.10, pan=-0.1)
+for k in range(7):                        # dial, beats 5.25 to 6.75
+    add(moves, tick(1150 + 60 * (k % 2), vel=0.55 + 0.1 * (k % 2)), b2t(5.25 + 0.25 * k), pan=-0.15)
+add(moves, tick(520, 0.14, 1.1), 5.00, pan=-0.1)        # lever down, lever up
+add(moves, tick(760, 0.12, 0.9), 5.72, pan=-0.1)
 for k, m in enumerate([69, 71, 74, 76, 78, 76]):         # swirl: a small turning figure
-    add(moves, santoor(m, 0.8, 0.45), b2t(12.75 + 0.25 * k), pan=-0.2 + 0.08 * k)
-add(moves, tick(480, 0.14, 1.0), 10.25, pan=-0.2)       # tray out, tray in
-add(moves, tick(620, 0.14, 1.0), 11.05, pan=-0.05)
-for t in (12.50, 13.10, 14.15):                         # fan flicks
+    add(moves, santoor(m, 0.8, 0.45), b2t(10.75 + 0.25 * k), pan=-0.2 + 0.08 * k)
+add(moves, tick(480, 0.14, 1.0), 8.98, pan=-0.2)        # tray out, tray in
+add(moves, tick(620, 0.14, 1.0), 9.46, pan=-0.05)
+for t in (10.81, 11.33):                         # fan flicks
     add(moves, flutter(), t, pan=0.2)
 
 # ---------------------------------------------------------------- mix

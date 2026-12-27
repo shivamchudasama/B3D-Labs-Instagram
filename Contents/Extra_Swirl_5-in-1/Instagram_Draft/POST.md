@@ -68,22 +68,26 @@ File: `ExtraSwirl_reel_with_music.mp4` · cover: `ExtraSwirl_reel_cover.jpg`
 
 | Time | Shot | Source | On-screen text |
 |------|------|--------|----------------|
-| 0–3.1 s | Close on the dial and lever, pulling back to the whole toy | IMG_2976 | One tiny machine. · Five ways to fidget · B3D Labs |
-| 3.1–5.6 s | Turning the dial | IMG_2970 | 1 · Turn the dial |
-| 5.6–7.5 s | Pulling the lever | IMG_2970 | 2 · Pull the lever |
-| 7.5–9.4 s | Twisting the swirl | IMG_2970 | 3 · Twist the swirl |
-| 9.4–11.9 s | Sliding the tray out and in | IMG_2970 | 4 · Slide the tray |
-| 11.9–15 s | Flicking the fan | IMG_2970 | 5 · Spin the fan |
-| 15–17.5 s | Moving round the toy on the wood | IMG_2973 | A little joy for your desk · Designed & 3D printed in-house at B3D Labs |
+| 0–2.5 s | The toy in the palm, slow push-in | IMG_2966 (photo) | One tiny machine. · Five ways to fidget · B3D Labs |
+| 2.5–4.4 s | Turning the dial | IMG_2969 | 1 · Turn the dial |
+| 4.4–6.3 s | Pulling the lever | IMG_2970 | 2 · Pull the lever |
+| 6.3–8.1 s | Twisting the swirl (slowed to 64%) | IMG_2969 | 3 · Twist the swirl |
+| 8.1–10 s | Sliding the tray out and in | IMG_2969 | 4 · Slide the tray |
+| 10–12.5 s | Flicking the fan | IMG_2969 | 5 · Spin the fan |
+| 12.5–15 s | Close-up gliding from the swirl up to the dial | IMG_2978 (photo) | none |
+| 15–17.5 s | Under the spotlight, slow push-in | IMG_2982 (photo) | A little joy for your desk · Designed & 3D printed in-house at B3D Labs |
 | 17.5–20.5 s | **Standard end card** | | B3D LABS · Custom 3D-printed car accessories · DM us to order yours |
 
-Clips not used: IMG_2964 (a small child's hands; worn floor), IMG_2969 (same moves as IMG_2970, but someone with a phone is in the background), IMG_2972 and 2974 (camera still moving into place or out of focus), IMG_2975 and 2977 (similar to the shots used).
+Clips not used: IMG_2964 (a small child's hands; worn floor), IMG_2972 and 2974 (camera still moving into place or out of focus), IMG_2973, 2975, 2976 and 2977 (walking round the toy: shaky, and out of focus or blurred in places). In IMG_2969 someone with a phone comes into the background during the lever move, so that move comes from IMG_2970.
+
+**Revision 2 (2026-12-27):** rebuilt because the first version was shaky and blurry. Its camera followed the toy, which passed the hand's wobble on to the whole background, and it used the softest clip zoomed in, plus an opening that was out of focus.
 
 Edits:
 
-- **Camera:** each clip is re-framed around the toy, which removes most of the hand shake (56–70% less movement on the shots measured), with a slow push-in on the action shots.
-- **Colour:** white balance evened out from the toy's own cream body, so garden and wood shots match; bright window light held back; light vignette.
-- **Cuts:** hard cuts on the beat between the five moves.
+- **Steady:** the background stays still as filmed; only the toy and the hand under it are smoothed.
+- **Sharp:** clips shown at about their own size, each frame merged with its neighbours to clear the compression noise, then sharpened. The photo shots come from the 12 MP originals.
+- **Colour:** exposure and white balance set from the toy's own cream body, so the clips match; bright window light held back; light vignette.
+- **Cuts:** hard cuts on the beat.
 
 The end card's tagline says "car accessories", which doesn't describe this product; it is unchanged because the card is a fixed standard.
 
@@ -93,7 +97,7 @@ The end card's tagline says "car accessories", which doesn't describe this produ
 
 - House style (bansuri-style flute, Rhodes-style keys, soft tabla, round bass, soft high end), a little livelier for a toy: D major, 96 BPM instead of 80.
 - A rising santoor note marks each of the five fidgets, and soft percussion follows the moves: ticks for the dial, knocks for the lever and tray, a flutter for the fan. These are composed sounds, not recordings of the toy.
-- Mastered to −13.8 LUFS, true peak −1.5 dB, AAC 192 kbps.
+- Mastered to −14.0 LUFS, true peak −1.5 dB, AAC 192 kbps.
 
 ### Reel caption
 
