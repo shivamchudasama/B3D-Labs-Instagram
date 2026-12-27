@@ -31,7 +31,7 @@ Edits:
 ```
 A tiny soft-serve machine that never runs out. 🍦
 
-Meet Extra Swirl: five fidgets in one, small enough to sit in your palm. 3D printed in-house at B3D Labs.
+Meet Extra Swirl: five fidgets in one, small enough to sit in your palm. Designed and 3D printed in-house at B3D Labs.
 
 ▫️ Turn the dial
 ▫️ Pull the lever
@@ -74,7 +74,7 @@ File: `ExtraSwirl_reel_with_music.mp4` · cover: `ExtraSwirl_reel_cover.jpg`
 | 7.5–9.4 s | Twisting the swirl | IMG_2970 | 3 · Twist the swirl |
 | 9.4–11.9 s | Sliding the tray out and in | IMG_2970 | 4 · Slide the tray |
 | 11.9–15 s | Flicking the fan | IMG_2970 | 5 · Spin the fan |
-| 15–17.5 s | Moving round the toy on the wood | IMG_2973 | A little joy for your desk · 3D printed in-house at B3D Labs |
+| 15–17.5 s | Moving round the toy on the wood | IMG_2973 | A little joy for your desk · Designed & 3D printed in-house at B3D Labs |
 | 17.5–20.5 s | **Standard end card** | | B3D LABS · Custom 3D-printed car accessories · DM us to order yours |
 
 Clips not used: IMG_2964 (a small child's hands; worn floor), IMG_2969 (same moves as IMG_2970, but someone with a phone is in the background), IMG_2972 and 2974 (camera still moving into place or out of focus), IMG_2975 and 2977 (similar to the shots used).
@@ -99,7 +99,7 @@ The end card's tagline says "car accessories", which doesn't describe this produ
 
 ```
 One tiny machine, five ways to fidget. 🍦
-Turn it, pull it, twist it, slide it, spin it. 3D printed in-house at B3D Labs.
+Turn it, pull it, twist it, slide it, spin it. Designed and 3D printed in-house at B3D Labs.
 DM us to order yours 📩
 
 #FidgetToy #DeskToy #Satisfying #3DPrinting #B3DLabs
@@ -109,5 +109,5 @@ DM us to order yours 📩
 
 - [ ] Approve the carousel (photo order, labels on slide 2, caption)
 - [ ] Approve the reel (cut, music, caption)
-- [ ] **Whose design is it?** The captions say "3D printed in-house", not "designed". If B3D Labs designed it, "Designed and 3D printed in-house" can go back in. If the model is someone else's, check that its licence allows selling prints, and credit the designer if it asks for that
+- [x] Design credit: it is B3D Labs' own design (confirmed 2026-12-27), so the captions and the reel say "designed and 3D printed in-house"
 - [ ] Add the carousel alt text in the app

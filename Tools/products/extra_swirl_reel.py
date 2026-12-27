@@ -7,7 +7,7 @@ Cuts land on the beats of extra_swirl_music.py (96 BPM). The handheld clips are 
 follows the toy, so it stays steady on screen; the white balance is evened out from the toy's own cream body.
 The clips themselves are not in the repo (they carry people's voices); they stay in Contents/Extra_Swirl_5-in-1.
 """
-import glob, os, sys, tempfile
+import glob, hashlib, inspect, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2, imageio_ffmpeg
 from scipy.ndimage import gaussian_filter1d
@@ -34,7 +34,7 @@ SHOTS = [
 ]
 TEXT = [("One tiny machine.", "Five ways to fidget · B3D Labs"), ("1 · Turn the dial", None), ("2 · Pull the lever", None),
         ("3 · Twist the swirl", None), ("4 · Slide the tray", None), ("5 · Spin the fan", None),
-        ("A little joy for your desk", "3D printed in-house at B3D Labs")]
+        ("A little joy for your desk", "Designed & 3D printed in-house at B3D Labs")]
 
 
 def frame_counts():
@@ -161,11 +161,21 @@ class Player:
         return self.fr
 
 
+def part(i):
+    """Where shot i is kept between runs. The name changes with its settings and the code that renders it, so a text
+    edit reuses the footage and any other change renders it again."""
+    code = "".join(inspect.getsource(f) for f in (frames, analyse, balance, grade, follow, render_shot))
+    key = hashlib.md5(f"{SHOTS[i]}{frame_counts()[i]}{CREAM}{code}".encode()).hexdigest()[:12]
+    return os.path.join(tempfile.gettempdir(), "extra_swirl_shots", key + ".mp4")
+
+
 def main(out):
-    tmp = tempfile.mkdtemp(prefix="extra_swirl_")
-    parts = [os.path.join(tmp, f"{i}.mp4") for i in range(len(SHOTS))]
+    parts = [part(i) for i in range(len(SHOTS))]
+    todo = [i for i, p in enumerate(parts) if not os.path.exists(p)]
+    os.makedirs(os.path.dirname(parts[0]), exist_ok=True)
     with ProcessPoolExecutor(4) as ex:
-        for line in ex.map(render_shot, range(len(SHOTS)), parts):
+        for i, line in zip(todo, ex.map(render_shot, todo, [parts[i] + ".new.mp4" for i in todo])):
+            os.replace(parts[i] + ".new.mp4", parts[i])
             print(line, flush=True)
     counts = frame_counts()
     scenes = [(n / FPS, Player(p, n), *t) for p, n, t in zip(parts, counts, TEXT)]
