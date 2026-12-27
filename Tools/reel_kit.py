@@ -75,9 +75,10 @@ def end_card():
     return np.array(im)
 
 
-def render_reel(scenes, out, stills=()):
+def render_reel(scenes, out, stills=(), cuts=()):
     """scenes: list of (seconds, frame_fn(p in 0..1), title, subtitle). The standard end card is appended.
-    Crossfades of XF s between scenes, fade in from black. Saves JPEG stills at the frame numbers given."""
+    Crossfades of XF s between scenes, fade in from black. Saves JPEG stills at the frame numbers given.
+    cuts: indices of scenes that end in a hard cut instead of a crossfade."""
     card = end_card()
     scenes = list(scenes) + [(END_CARD_SECONDS, lambda p: card, None, None)]
     writer = imageio_ffmpeg.write_frames(out, (W, H), fps=FPS, codec="libx264", pix_fmt_out="yuv420p",
@@ -95,7 +96,7 @@ def render_reel(scenes, out, stills=()):
             t = f / FPS
             fr = render(i, t)
             tail = dur - t
-            if i + 1 < len(scenes) and tail < XF:
+            if i + 1 < len(scenes) and tail < XF and i not in cuts:
                 k = ease(1 - tail / XF)
                 fr = (fr * (1 - k) + render(i + 1, 0.0) * k).astype(np.uint8)
             if i == 0 and t < 0.3:

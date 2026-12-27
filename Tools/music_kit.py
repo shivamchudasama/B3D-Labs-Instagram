@@ -1,4 +1,4 @@
-"""B3D Labs music kit: synthesised instruments and mastering for original reel tracks (up to 18 s).
+"""B3D Labs music kit: synthesised instruments and mastering for original reel tracks.
 
 House style: warm downtempo lounge with Indian colour, 80 BPM (3 s bars, so every bar line lands on a reel
 cut), soft high end, no distortion. Used by Tools/products/*_music.py.
@@ -21,9 +21,9 @@ def filt(x, kind, f, order=2):
 
 def add(dst, sig, t, pan=0.0, gain=1.0):
     i = int(round(t * SR))
-    if i >= N:
+    if i >= len(dst):
         return
-    sig = sig[: N - i]
+    sig = sig[: len(dst) - i]
     if sig.ndim == 1:
         l, r = np.cos((pan + 1) * np.pi / 4) * 1.414, np.sin((pan + 1) * np.pi / 4) * 1.414
         dst[i:i + len(sig), 0] += sig * gain * l
@@ -156,7 +156,7 @@ def make_ir():
 
 def verb(x, wet, ir):
     """Add a soft hall reverb (pass one make_ir() result for the whole track)."""
-    return x + wet * np.stack([fftconvolve(x[:, c], ir[:, c])[:N] for c in range(2)], 1)
+    return x + wet * np.stack([fftconvolve(x[:, c], ir[:, c])[:len(x)] for c in range(2)], 1)
 
 
 def write_wav(mix, path):
