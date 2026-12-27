@@ -67,21 +67,21 @@ Instagram allows at most 5 per post.
 5. Close-up of the yellow swirl in its green cup on the slatted green tray.
 6. The toy under a spotlight on dark wood, with a black background.
 
-## 2. Reel (9:16, 1080×1920, 20.9 s, H.264, 30 fps)
+## 2. Reel (9:16, 1080×1920, 23 s, H.264, 30 fps)
 
-File to post: `ExtraSwirl_reel_no_music.mp4` with the song below · cover: `ExtraSwirl_reel_cover.jpg` · backup with the original track: `ExtraSwirl_reel_with_music.mp4`
+File to post: `ExtraSwirl_reel_no_music.mp4` with the song below · cover: `ExtraSwirl_reel_cover.jpg` · backup with the original track (an earlier 20.9 s cut at 94 BPM, built from commit `653823b`): `ExtraSwirl_reel_with_music.mp4`
 
 | Time | Shot | Source | On-screen text |
 |------|------|--------|----------------|
-| 0–2.6 s | The toy in the palm, slow push-in | IMG_2966 (photo) | One tiny machine. · Five ways to fidget · B3D Labs |
-| 2.6–4.5 s | Turning the dial | IMG_2969 | 1 · Turn the dial |
-| 4.5–6.4 s | Pulling the lever | IMG_2970 | 2 · Pull the lever |
-| 6.4–8.3 s | Twisting the swirl (slowed to 63%) | IMG_2969 | 3 · Twist the swirl |
-| 8.3–10.2 s | Sliding the tray out and in | IMG_2969 | 4 · Slide the tray |
-| 10.2–12.8 s | Flicking the fan | IMG_2969 | 5 · Spin the fan |
-| 12.8–15.3 s | Close-up gliding from the swirl up to the dial | IMG_2978 (photo) | none |
-| 15.3–17.9 s | Under the spotlight, slow push-in | IMG_2982 (photo) | A little joy for your desk · Designed & 3D printed in-house at B3D Labs |
-| 17.9–20.9 s | **Standard end card** | | B3D LABS · Custom 3D-printed car accessories · DM us to order yours |
+| 0–3.3 s | The toy in the palm, slow push-in | IMG_2966 (photo) | One tiny machine. · Five ways to fidget · B3D Labs |
+| 3.3–5 s | Turning the dial | IMG_2969 | 1 · Turn the dial |
+| 5–6.7 s | Pulling the lever | IMG_2970 | 2 · Pull the lever |
+| 6.7–9.2 s | Twisting the swirl (half speed) | IMG_2969 | 3 · Twist the swirl |
+| 9.2–10.8 s | Sliding the tray out and in | IMG_2969 | 4 · Slide the tray |
+| 10.8–13.3 s | Flicking the fan | IMG_2969 | 5 · Spin the fan |
+| 13.3–16.7 s | Close-up gliding from the swirl up to the dial | IMG_2978 (photo) | none |
+| 16.7–20 s | Under the spotlight, slow push-in | IMG_2982 (photo) | A little joy for your desk · Designed & 3D printed in-house at B3D Labs |
+| 20–23 s | **Standard end card** | | B3D LABS · Custom 3D-printed car accessories · DM us to order yours |
 
 Clips not used: IMG_2964 (a small child's hands; worn floor), IMG_2972 and 2974 (camera still moving into place or out of focus), IMG_2973, 2975, 2976 and 2977 (walking round the toy: shaky, and out of focus or blurred in places). In IMG_2969 someone with a phone comes into the background during the lever move, so that move comes from IMG_2970.
 
@@ -98,17 +98,20 @@ The end card's tagline says "car accessories", which doesn't describe this produ
 
 ### Song
 
-**Proposed (2026-12-27): "Flavor Town" by Jumbo (feat. Plum Soul)**, `audio_id` 3945133165775800, from the trending list of Instagram's library for business accounts. It is attached through the API when the reel is created, so the licence is Instagram's; the song itself must never be saved in this repo or baked into the file.
+**Chosen by the user (2026-12-27): "Christmas Hip Hop" by tinimcmvp.** The API's library has it as "Christmas Hip Hop 5", `audio_id` 1397437341188604, an original sound of 2:10. No other version by this artist is offered. The song must never be saved in this repo or baked into the file; it is attached when posting.
 
-- API songs always play from their first second. This one grooves from the first beat, runs at exactly 94 BPM, and moves into a new section on the beat where the end card appears, so the reel was re-cut to it: every cut lands on a beat.
-- Its high end is as soft as the approved KeyCase track's (2–5 kHz at −25 dB against −26).
-- Checked and passed over: Minty and In Motion (quiet for the first 8–12 s), Sunny Rays (122 BPM, doesn't fit the cut), Laser Disco and Rockin Phin (much harsher).
+How the song runs (72 BPM): loud voice intro 0–2.4 s, quiet melody 3–13 s, light drums from 13 s, three "ho ho ho"-like bursts 18–20 s, and the beat drops at 0:20, about 11 dB louder. The reel is cut to that: melody on the first cut, drums on the photo close-up, drop on the end card. The same cut also fits the song started at 0:20.
+
+- **Through the API** the song always plays from its first second, so the drop is heard only on the end card.
+- **In the app** the user can post the no-music file and choose the part from 0:20, so the full beat runs under the whole reel.
+
+Earlier proposal, not used: "Flavor Town" by Jumbo, `audio_id` 3945133165775800 (94 BPM; its cut is in commit `653823b`).
 
 ### Backup music
 
 `ExtraSwirl_music_original.wav`: an original 20.9 s instrumental owned by B3D Labs, so there's no copyright risk, and it works if the reel is published through the API.
 
-- House style (bansuri-style flute, Rhodes-style keys, soft tabla, round bass, soft high end), a little livelier for a toy: D major, 94 BPM instead of 80, so it fits the same cut.
+- House style (bansuri-style flute, Rhodes-style keys, soft tabla, round bass, soft high end), a little livelier for a toy: D major, 94 BPM instead of 80.
 - A rising santoor note marks each of the five fidgets, and soft percussion follows the moves: ticks for the dial, knocks for the lever and tray, a flutter for the fan. These are composed sounds, not recordings of the toy.
 - Mastered to −14.0 LUFS, true peak −1.5 dB, AAC 192 kbps.
 
