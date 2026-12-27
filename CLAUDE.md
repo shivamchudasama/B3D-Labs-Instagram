@@ -14,7 +14,7 @@ Workspace for managing the **b3d.labs** Instagram handle: product photos, Instag
 
 ## Layout
 
-- `Contents/` — brand assets (`B3D_Labs.svg`, `B3D_Labs_DP.*`) and one folder per product (`KeyCase`, `CoinBox`, `KumikoShivling`, `Extra_Swirl_5-in-1`, `ArmRestOrganiser`, `CentreConsoleOrganiser`). Each holds the original photos; products worked up for Instagram also have `Instagram_Draft/` (the ready-to-post files plus `POST.md`: captions, sources, status and links). `Edited/` folders are generated intermediates (e.g. by `coinbox_black_sources.py`) and git-ignored.
+- `Contents/` — brand assets (`B3D_Labs.svg`, `B3D_Labs_DP.*`) and one folder per product (`KeyCase`, `CoinBox`, `KumikoShivling`, `Extra_Swirl_5-in-1`, `CustomNameplate`, `ArmRestOrganiser`, `CentreConsoleOrganiser`). Each holds the original photos; products worked up for Instagram also have `Instagram_Draft/` (the ready-to-post files plus `POST.md`: captions, sources, status and links). `Edited/` folders are generated intermediates (e.g. by `coinbox_black_sources.py`) and git-ignored.
 - `Standards/` — fixed brand standards, e.g. `reel_end_card.png`.
 - `Tools/` — Python helpers: `reel_kit.py` (reels with the standard end card), `imgkit.py`, `music_kit.py` (instruments and mastering for original reel tracks), `strip_gps.py` (removes photo and video locations); `Tools/products/` holds per-product build scripts; `extra_swirl_reel.py` is the reference for steadying and sharpening handheld clips.
 - `instagram-mcp/` — Node MCP server (`server.js`), wired up in `.mcp.json`. Run `npm install` there after cloning.
