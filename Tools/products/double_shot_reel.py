@@ -9,6 +9,9 @@ nudges the toy. So the picture is steadied on the room behind the toy, never on 
 the background. In the pull-back the whole picture is followed and its path smoothed. The 1080p clips are merged with their aligned neighbours to clear the compression
 noise; the 4K clips are sharp enough to be scaled down directly.
 
+The clips show the toy with its cream body. When double_shot_carousel.BODY is "black", the finished shots are repainted by
+double_shot_black.py as a second step (kept apart, so a change there doesn't grade the clips again).
+
 The clips are not in the repo (voices in the background, a child's hand in one); they stay in Contents/Double_Shot_5-in-1.
 """
 import glob, hashlib, inspect, os, sys, tempfile
@@ -16,6 +19,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2, imageio_ffmpeg
 from PIL import Image
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")]
+import double_shot_black as black
+import double_shot_carousel as car
 import extra_swirl_reel as er
 from extra_swirl_reel import TW, Player, build, corners, fit, gains, grade, gray, merge, parts, sharpen, vignette
 from reel_kit import ROOT, W, H, FPS, caption, ease, render_reel, view
@@ -153,7 +158,6 @@ def fixed_gain():
 
 def render_photo(shot, n, send):
     """A slow push-in on the spotlight photo, with black added above it for the caption."""
-    import double_shot_carousel as car
     a = car.spotlight()[..., ::-1].astype(np.float32)
     top = round(0.16 * a.shape[0])
     a = cv2.copyMakeBorder(a, top, 0, 0, 0, cv2.BORDER_REPLICATE)
@@ -186,19 +190,65 @@ def part(i):
     used = (render_photo, render_shot) if SHOTS[i]["kind"] == "photo" else (
         read, true_hues, still, chain, render_video, fixed_gain, render_shot, gray, fit, corners, parts, build, gains, grade, sharpen, vignette, merge)
     code = "".join(inspect.getsource(f) for f in used)
+    if SHOTS[i]["kind"] == "photo" and car.BODY != "cream":     # the photo is already in the chosen colour
+        code += car.BODY + inspect.getsource(black) + inspect.getsource(car)
     key = hashlib.md5(f"{SHOTS[i]}{frame_counts()[i]}{er.CREAM}{code}".encode()).hexdigest()[:12]
     return os.path.join(tempfile.gettempdir(), "double_shot_shots", key + ".mp4")
 
 
+def frames_of(path):
+    c, out = cv2.VideoCapture(path), []
+    while True:
+        ok, f = c.read()
+        if not ok:
+            return out
+        out.append(f)
+
+
+def black_part(i):
+    """Where the black version of shot i is kept."""
+    if SHOTS[i]["kind"] == "photo" or car.BODY == "cream":
+        return part(i)
+    data = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "double_shot_black.json")).read()
+    key = hashlib.md5((os.path.basename(part(i)) + inspect.getsource(black) + inspect.getsource(blacken_shot) + data).encode()).hexdigest()[:12]
+    return part(i).replace(".mp4", f"_black_{key}.mp4")
+
+
+def blacken_shot(i):
+    """Repaint the body in every frame of a finished shot."""
+    out = black_part(i)
+    if os.path.exists(out):
+        return None
+    cv2.setNumThreads(3)
+    F, ref = frames_of(part(i)), None
+    if i in black.RIGID:
+        r = black.traced()["rigid"][black.RIGID[i]]
+        c = cv2.VideoCapture(part(r["shot"])); c.set(cv2.CAP_PROP_POS_FRAMES, r["frame"])
+        ref = c.read()[1]
+    masks, info = black.clip_masks(i, F, ref)
+    writer = imageio_ffmpeg.write_frames(out + ".new.mp4", (W, H), fps=FPS, codec="libx264", pix_fmt_in="bgr24", pix_fmt_out="yuv420p",
+                                         macro_block_size=8, output_params=["-crf", "9", "-preset", "veryfast"])
+    writer.send(None)
+    for f, m in zip(F, masks):
+        writer.send(np.ascontiguousarray(black.paint_clip(f, m)))
+    writer.close()
+    os.replace(out + ".new.mp4", out)
+    return f"{i} black, {info}"
+
+
 def render_shots(which):
-    files = [part(i) for i in which]
-    os.makedirs(os.path.dirname(files[0]), exist_ok=True)
-    todo = [(i, p) for i, p in zip(which, files) if not os.path.exists(p)]
-    with ProcessPoolExecutor(4) as ex:
-        for (i, p), line in zip(todo, ex.map(render_shot, [i for i, _ in todo], [p + ".new.mp4" for _, p in todo])):
-            os.replace(p + ".new.mp4", p)
+    os.makedirs(os.path.dirname(part(0)), exist_ok=True)
+    needed = set(which) | ({1, 2, 4, 5} if car.BODY != "cream" else set())      # those hold the reference pictures
+    todo = [i for i in sorted(needed) if not os.path.exists(part(i))]
+    with ProcessPoolExecutor(5) as ex:
+        for i, line in zip(todo, ex.map(render_shot, todo, [part(i) + ".new.mp4" for i in todo])):
+            os.replace(part(i) + ".new.mp4", part(i))
             print(line, flush=True)
-    return files
+        if car.BODY != "cream":
+            for line in ex.map(blacken_shot, [i for i in which if SHOTS[i]["kind"] != "photo"]):
+                if line:
+                    print(line, flush=True)
+    return [black_part(i) for i in which]
 
 
 def main(out):

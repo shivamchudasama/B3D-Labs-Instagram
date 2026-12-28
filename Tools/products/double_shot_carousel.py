@@ -2,18 +2,21 @@
 
     python Tools/products/double_shot_carousel.py [slide numbers]
 
-Uses the retouching helpers of extra_swirl_carousel.py. Retouching is limited to dirt, dust, background and light: the
-toy's shape, colours and printed layer lines are as shot. Coordinates are pixels of a 1050x1400 preview of each photo.
+The toy was photographed with a cream body and is shown with a black one (double_shot_black.py); BODY = "cream" gives the
+slides as shot. Uses the retouching helpers of extra_swirl_carousel.py. Otherwise retouching is limited to dirt, dust,
+background and light: the toy's shape, the other colours and the printed layer lines are as shot. Coordinates are pixels of a 1050x1400 preview of each photo.
 """
 import os, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extra_swirl_carousel as es
+import double_shot_black as black
 from extra_swirl_carousel import K, W, H, backdrop, blend, callouts, clean_specks, crop45, region, to_image, tone, vignette
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Contents", "Double_Shot_5-in-1"))
 OUT = os.path.join(ROOT, "Instagram_Draft")
+BODY = "black"                 # or "cream", as photographed
 load = lambda name: es.load(os.path.join(ROOT, name))
 matte = lambda name: es.matte(os.path.join(ROOT, name))
 clone = lambda a, pts: es.clone(a, pts).clip(0, 1)
@@ -65,6 +68,7 @@ def cutout(a, poly, hand=None, holes=(), keep=()):
     for q in keep:
         cv2.fillPoly(g, [np.int32(q)], int(cv2.GC_FGD))
         cv2.fillPoly(sure, [np.int32(q)], 1)
+    cv2.setRNGSeed(1)                                           # the same cut-out every time
     cv2.grabCut(s, g, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK)
     f = np.isin(g, (cv2.GC_FGD, cv2.GC_PR_FGD)).astype(np.uint8) * 255
     f = cv2.medianBlur(f, 7)
@@ -79,6 +83,22 @@ def cutout(a, poly, hand=None, holes=(), keep=()):
     if hand is not None:
         f = np.maximum(f, np.clip((hand - 0.6) / 0.35, 0, 1))
     return f * (1 - region(a, holes, 1.5)) if len(holes) else f
+
+
+def body(a, name, outline, fill_light=1.0):
+    """The finished photo with the body in the chosen colour."""
+    if BODY == "cream":
+        return a
+    toy = cutout(a, outline)
+    if name == "pour":                                          # its left edge is hard to tell from the wood: as traced
+        traced = region(a, [black.BODY[name]], 0); traced[round(692 * K):] = 0
+        toy = np.maximum(toy, traced)
+    return black.blacken(a.clip(0, 1).astype(np.float32), name, toy, K, fill_light)
+
+
+def behind(cream, dark):
+    """Exposure of the background: a black body needs a lighter one than a cream body to stand out."""
+    return cream if BODY == "cream" else dark
 
 
 # ---------------------------------------------------------------- the photos
@@ -96,10 +116,10 @@ def in_hand():
     hand = matte("IMG_2990.HEIC")
     m = cutout(a, IN_HAND, hand, keep=[PALM])
     toy = region(a, [IN_HAND], 3)
-    bg = tone(backdrop(a, m, 16), 0.50, (1.0, 1.0, 0.98), 0.06, 0, 0.85)
+    bg = tone(backdrop(a, m, 16), behind(0.50, 0.85), (1.0, 1.0, 0.98), 0.06, 0, 0.85)
     fg = true_colours(tone(a, 1.16, (1.0, 1.0, 1.02), 0.14, 0.12, 1.05), toy, 0.5)
     fg = blend(tone(a, 1.04, (1.0, 1.0, 1.04), 0.10, 0.06, 0.92), fg, toy)
-    return vignette(blend(bg, fg, m), 500, 720, 0.32)
+    return body(vignette(blend(bg, fg, m), 500, 720, 0.32), "in_hand", IN_HAND)
 
 
 SIDE = [(443, 138), (928, 138), (928, 194), (950, 212), (912, 985), (912, 1096), (895, 1112), (893, 1185), (412, 1380), (190, 1200),
@@ -113,10 +133,10 @@ def side():
     a = load("IMG_2991.HEIC")
     m = cutout(a, SIDE, matte("IMG_2991.HEIC"))
     toy = region(a, [SIDE], 3)
-    bg = tone(backdrop(a, m, 16), 0.46, (1.0, 1.0, 0.98), 0.06, 0, 0.85)
+    bg = tone(backdrop(a, m, 16), behind(0.46, 0.80), (1.0, 1.0, 0.98), 0.06, 0, 0.85)
     fg = true_colours(tone(a, 1.20, (1.0, 1.0, 1.02), 0.14, 0.14, 1.05), toy, 0.5)
     fg = blend(tone(a, 1.04, (1.0, 1.0, 1.04), 0.10, 0.06, 0.92), fg, toy)
-    return blend(bg, fg, m)
+    return body(blend(bg, fg, m), "side", SIDE)
 
 
 OPEN = [(516, 305), (690, 288), (828, 298), (828, 336), (845, 350), (820, 880), (814, 960), (800, 968), (802, 1018), (455, 1084),
@@ -138,10 +158,10 @@ def open_in_hand():
     a = load("IMG_3006.heic")
     m = cutout(a, OPEN, matte("IMG_3006.heic") * region(a, [PALM_OPEN], 1), GAPS, [NECK])
     toy = region(a, [OPEN], 3)
-    bg = tone(backdrop(a, m, 14), 0.30, (1.0, 1.0, 1.0), 0.04, 0, 0.75)
+    bg = tone(backdrop(a, m, 14), behind(0.30, 0.48), (1.0, 1.0, 1.0), 0.04, 0, 0.75)
     fg = true_colours(tone(a, 1.62, (0.94, 1.0, 1.06), 0.12, 0.28, 1.02), toy, 0.6)
     fg = blend(tone(a, 1.15, (1.0, 1.0, 1.05), 0.10, 0.06, 0.92), fg, toy)
-    return vignette(blend(bg, fg, m), 520, 700, 0.3)
+    return body(vignette(blend(bg, fg, m), 520, 700, 0.3), "open_in_hand", OPEN)
 
 
 ON_WOOD = [(440, 300), (862, 318), (875, 370), (836, 985), (814, 1160), (540, 1345), (262, 1240), (252, 1070), (400, 985), (240, 970),
@@ -161,10 +181,10 @@ def on_wood():
     back = region(a, [[(-50, -50), (1100, -50), (1100, 332), (862, 326), (440, 306), (-50, 325)]], 8)
     a = blend(a, tone(a, 0.55, (1, 1, 1), 0, 0, 0.8), back)
     a = tone(a, 1.02, (1.02, 1.0, 0.96), 0.14, 0.05, 1.0)
-    return vignette(true_colours(a, region(a, [ON_WOOD], 3), 0.8), 560, 800, 0.3)
+    return body(vignette(true_colours(a, region(a, [ON_WOOD], 3), 0.8), 560, 800, 0.3), "on_wood", ON_WOOD)
 
 
-TRAY = [(570, 262), (948, 298), (970, 365), (905, 1015), (880, 1190), (405, 1272), (325, 1170), (180, 1192), (86, 1140), (86, 1062),
+TRAY = [(570, 262), (948, 298), (948, 340), (964, 348), (970, 365), (905, 1015), (880, 1190), (405, 1272), (325, 1170), (180, 1192), (86, 1140), (86, 1062),
         (225, 985), (212, 885), (180, 860), (185, 800), (230, 780), (410, 805), (415, 920), (505, 925), (505, 840), (400, 825),
         (404, 712), (404, 692), (381, 671), (381, 600), (274, 535), (274, 500), (352, 442), (392, 474), (498, 470), (528, 440), (535, 320), (570, 305)]
 
@@ -180,7 +200,7 @@ def tray_out():
     back = region(a, [[(-50, -50), (1100, -50), (1100, 960), (960, 900), (965, 365), (945, 300), (570, 262), (-50, 245)]], 8) * (1 - region(a, [TRAY], 2))
     a = blend(a, tone(a, 0.50, (1, 1, 1), 0, 0, 0.8), back)
     a = tone(a, 1.04, (1.02, 1.0, 0.95), 0.14, 0.05, 1.0)
-    return vignette(true_colours(a, region(a, [TRAY], 3), 0.85), 540, 760, 0.3)
+    return body(vignette(true_colours(a, region(a, [TRAY], 3), 0.85), 540, 760, 0.3), "tray_out", TRAY)
 
 
 POUR = [(285, 245), (718, 282), (715, 340), (658, 950), (632, 1125), (405, 1322), (85, 1230), (80, 1030), (235, 950), (74, 945),
@@ -191,7 +211,7 @@ def pour():
     a = load("IMG_3004.HEIC")
     a = clone(a, [(815, 1040, 56, 120, 14), (980, 958, 16, -40, 0), (915, 1236, 22, 55, 0), (288, 1332, 24, 70, 4)])
     a = tone(a, 1.02, (1.02, 1.0, 0.95), 0.14, 0.06, 1.0)
-    return true_colours(a, region(a, [POUR], 3), 0.85)
+    return body(true_colours(a, region(a, [POUR], 3), 0.85), "pour", POUR)
 
 
 SPOT = [(445, 218), (730, 230), (738, 262), (714, 690), (698, 808), (525, 902), (328, 850), (322, 730), (420, 690), (318, 672), (318, 604),
@@ -205,7 +225,7 @@ def spotlight():
     a = clean_specks(a, r * (1 - region(a, [SPOT], 0)), 0.05, 19)
     toy = region(a, [SPOT], 3)
     fg = true_colours(tone(a, 1.0, (1.05, 1.0, 0.88), 0.14, 0.12, 1.02), toy, 0.9)
-    return blend(tone(a, 1.05, (1.0, 1.0, 1.0), 0.10, 0, 0.95), fg, toy)
+    return body(blend(tone(a, 1.05, (1.0, 1.0, 1.0), 0.10, 0, 0.95), fg, toy), "spotlight", SPOT, 1.5)
 
 
 FRONT = [(380, 375), (666, 385), (666, 415), (655, 440), (645, 720), (634, 930), (622, 1075), (592, 1136), (470, 1124), (312, 1080),
@@ -217,10 +237,10 @@ def front():
     a = load("IMG_2987.heic")
     m = np.maximum(cutout(a, FRONT), np.clip((matte("IMG_2987.heic") - 0.6) / 0.35, 0, 1))
     toy = region(a, [FRONT], 3)
-    bg = tone(backdrop(a, m, 12), 0.34, (1.0, 1.0, 1.0), 0.04, 0, 0.7)
+    bg = tone(backdrop(a, m, 12), behind(0.34, 0.50), (1.0, 1.0, 1.0), 0.04, 0, 0.7)
     fg = true_colours(tone(a, 1.55, (0.95, 1.0, 1.06), 0.12, 0.25, 1.02), toy, 0.6)
     fg = blend(tone(a, 1.12, (1.0, 1.0, 1.05), 0.10, 0.06, 0.92), fg, toy)
-    return vignette(blend(bg, fg, m), 500, 760, 0.3)
+    return body(vignette(blend(bg, fg, m), 500, 760, 0.3), "front", FRONT)
 
 
 # ---------------------------------------------------------------- the slides
@@ -255,5 +275,5 @@ def save(n):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    with ProcessPoolExecutor(7) as ex:
+    with ProcessPoolExecutor(3) as ex:
         print(*ex.map(save, [int(v) for v in sys.argv[1:]] or range(1, 8)), sep="\n")

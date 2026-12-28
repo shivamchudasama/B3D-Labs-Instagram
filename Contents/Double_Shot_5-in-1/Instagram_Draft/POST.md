@@ -2,7 +2,9 @@
 
 Status: **waiting for approval.** Nothing has been uploaded to Instagram.
 
-Rebuild from `Tools/products/`: `double_shot_carousel.py`, `double_shot_reel.py <silent.mp4>` (`--cover` for the cover) and `double_shot_music.py <out.wav>`, then `reel_kit.mux()` (with music) or `reel_kit.compress()` (without).
+**Body colour: black (asked for by the user on 2026-12-28).** The toy was photographed and filmed with a cream body; the body is recoloured to black in every slide, the cover and the reel. The dial knob, the 9, the dot and the dial marks stay cream, and all coloured parts are as photographed. The cream version is in commit `e3da20d`; `BODY = "cream"` in `double_shot_carousel.py` builds it again.
+
+Rebuild from `Tools/products/`: `double_shot_carousel.py`, `double_shot_reel.py <silent.mp4>` (`--cover` for the cover) and `double_shot_music.py <out.wav>`; the black body comes from `double_shot_black.py`. Then `reel_kit.mux()` (with music) or `reel_kit.compress()` (without).
 
 **The raw video clips are not in the repo.** The repo is public, some clips have voice-like sound in the background, and IMG_2995 shows a child's hand. They stay on the PC in `Contents/Double_Shot_5-in-1/`; the reel script needs them there. The finished reel uses none of the clips' sound, and nothing from IMG_2995.
 
@@ -22,10 +24,11 @@ Left out: IMG_2988 and 2989 (near copies of slide 1), IMG_2999 (softer copy of s
 
 Edits:
 
-- **Colour:** Display P3 to sRGB; the blue cast of open shade removed, so the cream, red, maroon and green match across all slides.
-- **Light:** toy brightened, background darkened and calmed so the toy stands out.
+- **Colour:** Display P3 to sRGB; the blue cast of open shade removed, so the red, maroon and green match across all slides.
+- **Black body:** matched to a real part: the dial plate is black filament in the same light and reflects about 6 % as much as the cream beside it. The photographed shading, layer lines and edge highlights are kept.
+- **Light:** toy brightened, background calmed and set a little lighter than for the cream version, so the black body stands out.
 - **Clean-up:** dust, a smudge and a nail hole in the bench removed; white pots behind the bench darkened.
-- **Not altered:** the toy's shape, parts and printed layer lines.
+- **Not altered:** the toy's shape, its other parts and the printed layer lines.
 
 ### Caption (also in `CAROUSEL_CAPTION.txt`)
 
@@ -61,9 +64,9 @@ Instagram allows at most 5 per post.
 
 ### Alt text (add in the app: Edit → Accessibility; the API tool can't set it on carousels)
 
-1. A palm-sized 3D-printed espresso machine in cream, red, green and orange, with a yellow cup on its tray, held in a hand in front of plants.
+1. A palm-sized 3D-printed espresso machine in black, with red, green and orange parts, with a yellow cup on its tray, held in a hand in front of plants.
 2. The same toy with five labels: turn the dial, pull the lever, twist the handle, slide the tray, spin the fan.
-3. Front view of the toy on a warm wooden bench, with its red lever and black dial plate.
+3. Front view of the toy on a warm wooden bench, with its black body, red lever and cream dial knob.
 4. Side view with the green tray pulled out, carrying the cup and the orange filter holder.
 5. Close-up of the red handle, the orange filter holder and brown coffee pouring into a yellow cup.
 6. Close-up of the cream dial, the red lever and the green fan on the side.
@@ -91,7 +94,8 @@ Edits:
 
 - **Steady:** every shot is anchored on the room behind the toy, which moves by about 0.1 px. The toy still rocks a little when the hand plays with it, as it really did.
 - **Sharp:** clips shown at about their own size; the 1080p ones are merged with their neighbouring frames to clear the compression noise.
-- **Colour:** exposure and white balance set from the toy's cream body; reds that the phone showed as pink, and maroon as purple, turned back.
+- **Colour:** exposure and white balance set from the toy's cream body as filmed; reds that the phone showed as pink, and maroon as purple, turned back.
+- **Black body:** the body is tracked through every shot and repainted as in the photos; hands, lever, dial and fan stay in front of it.
 - **Cuts:** hard cuts on the beat (90 BPM).
 
 The end card's tagline says "car accessories", which doesn't describe this product; it is unchanged because the card is a fixed standard.
@@ -126,5 +130,6 @@ One tiny espresso machine, five ways to fidget. Turn it, pull it, twist it, slid
 
 - [ ] Carousel approved
 - [ ] Reel approved, and music chosen (original track, or a song added in the app)
+- [ ] Black version confirmed as one you can print and deliver (these pictures are recoloured, not photos of a black print)
 - [ ] Design credit: the captions and the reel say "3D printed in-house". If Double Shot is B3D Labs' own design, change it to "designed and 3D printed in-house"
 - [ ] Add the carousel alt text in the app
