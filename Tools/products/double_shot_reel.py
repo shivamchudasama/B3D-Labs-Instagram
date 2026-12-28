@@ -205,12 +205,34 @@ def frames_of(path):
         out.append(f)
 
 
+def mask_part(i):
+    """Where the body masks of shot i are kept."""
+    key = hashlib.md5((os.path.basename(part(i)) + black.mask_code()).encode()).hexdigest()[:12]
+    return part(i).replace(".mp4", f"_mask_{key}.npz")
+
+
+def make_masks(i):
+    """Find the body in every frame of a finished shot: 1 is body, 2 the dark dial plate."""
+    out = mask_part(i)
+    if os.path.exists(out):
+        return None
+    cv2.setNumThreads(3)
+    ref = None
+    if i in black.RIGID:
+        r = black.traced()["rigid"][black.RIGID[i]]
+        c = cv2.VideoCapture(part(r["shot"])); c.set(cv2.CAP_PROP_POS_FRAMES, r["frame"])
+        ref = c.read()[1]
+    masks, info = black.clip_masks(i, frames_of(part(i)), ref)
+    np.savez_compressed(out + ".new.npz", masks=np.array(masks, np.uint8))
+    os.replace(out + ".new.npz", out)
+    return f"{i} masks, {info}"
+
+
 def black_part(i):
     """Where the black version of shot i is kept."""
     if SHOTS[i]["kind"] == "photo" or car.BODY == "cream":
         return part(i)
-    data = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "double_shot_black.json")).read()
-    key = hashlib.md5((os.path.basename(part(i)) + inspect.getsource(black) + inspect.getsource(blacken_shot) + data).encode()).hexdigest()[:12]
+    key = hashlib.md5((os.path.basename(mask_part(i)) + inspect.getsource(black) + inspect.getsource(blacken_shot)).encode()).hexdigest()[:12]
     return part(i).replace(".mp4", f"_black_{key}.mp4")
 
 
@@ -220,20 +242,15 @@ def blacken_shot(i):
     if os.path.exists(out):
         return None
     cv2.setNumThreads(3)
-    F, ref = frames_of(part(i)), None
-    if i in black.RIGID:
-        r = black.traced()["rigid"][black.RIGID[i]]
-        c = cv2.VideoCapture(part(r["shot"])); c.set(cv2.CAP_PROP_POS_FRAMES, r["frame"])
-        ref = c.read()[1]
-    masks, info = black.clip_masks(i, F, ref)
+    c, masks = cv2.VideoCapture(part(i)), np.load(mask_part(i))["masks"]
     writer = imageio_ffmpeg.write_frames(out + ".new.mp4", (W, H), fps=FPS, codec="libx264", pix_fmt_in="bgr24", pix_fmt_out="yuv420p",
                                          macro_block_size=8, output_params=["-crf", "9", "-preset", "veryfast"])
     writer.send(None)
-    for f, m in zip(F, masks):
-        writer.send(np.ascontiguousarray(black.paint_clip(f, m)))
+    for m in masks:
+        writer.send(np.ascontiguousarray(black.paint_clip(c.read()[1], m, 2.2 if SHOTS[i]["clip"] == "IMG_2996" else 1.0)))
     writer.close()
     os.replace(out + ".new.mp4", out)
-    return f"{i} black, {info}"
+    return f"{i} black"
 
 
 def render_shots(which):
@@ -245,9 +262,10 @@ def render_shots(which):
             os.replace(part(i) + ".new.mp4", part(i))
             print(line, flush=True)
         if car.BODY != "cream":
-            for line in ex.map(blacken_shot, [i for i in which if SHOTS[i]["kind"] != "photo"]):
-                if line:
-                    print(line, flush=True)
+            for step in (make_masks, blacken_shot):
+                for line in ex.map(step, [i for i in which if SHOTS[i]["kind"] != "photo"]):
+                    if line:
+                        print(line, flush=True)
     return [black_part(i) for i in which]
 
 

@@ -96,6 +96,7 @@ Edits:
 - **Sharp:** clips shown at about their own size; the 1080p ones are merged with their neighbouring frames to clear the compression noise.
 - **Colour:** exposure and white balance set from the toy's cream body as filmed; reds that the phone showed as pink, and maroon as purple, turned back.
 - **Black body:** the body is tracked through every shot and repainted as in the photos; hands, lever, dial and fan stay in front of it.
+- **Soft edges (revision 2 of the black version):** the user saw jagged edges around the black body. Its outline is now taken from the filmed edge and fades as softly as it does there, without the thin pale and dark lines around it.
 - **Cuts:** hard cuts on the beat (90 BPM).
 
 The end card's tagline says "car accessories", which doesn't describe this product; it is unchanged because the card is a fixed standard.
