@@ -148,7 +148,7 @@ def carry(a, m, sigmas):
     return out / (w[..., None] + 1e-6)
 
 
-def soft_edge(A, body, u, hole_width=1.2, near_by=7, keep=None):
+def soft_edge(A, body, u, hole_width=1.2, near_by=7, keep=None, alpha=None):
     """The edge as it was filmed. A: linear light; body: mask 0/1; u: how soft edges are; 1 for the clips, 0.7 for the
     much sharper photos.
     Returns how much of each pixel is body (0..1), the body's own colour, and the surroundings without any cream in them.
@@ -161,26 +161,27 @@ def soft_edge(A, body, u, hole_width=1.2, near_by=7, keep=None):
     F, B = (carry(A, m, (3 * u, 8 * u, 24 * u)) for m in (core, away))
     d = F - B
     t = np.clip(((A - B) * d).sum(2) / ((d * d).sum(2) + 1e-6), 0, 1).astype(np.float32)          # share of body colour in the pixel
-    lab = [cv2.cvtColor((np.clip(v, 0, 1) ** (1 / 2.2)).astype(np.float32), cv2.COLOR_RGB2LAB) for v in (F, B)]
-    c2 = ((lab[0] - lab[1]) ** 2).sum(2)
-    sure = c2 ** 2 / (c2 ** 2 + 32.0 ** 4)                      # with little contrast (skin), or in holes with a dark gap round
-    n, lb, st, _ = cv2.connectedComponentsWithStats(1 - body, connectivity=4)                   # the part, the mask decides
-    inside = (st[:, 0] > 0) & (st[:, 1] > 0) & (st[:, 0] + st[:, 2] < body.shape[1]) & (st[:, 1] + st[:, 3] < body.shape[0])
-    hole = (inside[lb] & (body == 0)).astype(np.uint8)
-    sure = blur(np.where(cv2.dilate(hole, disc(10 * u)) > 0, 0, sure).astype(np.float32), 2 * u)
     dist = cv2.distanceTransform(body, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - body, cv2.DIST_L2, 5)
-    m = sure * t + (1 - sure) * blur(body.astype(np.float32), 2 * u)
-    m = blur(np.where(dist > near_by * u, 1, np.where(dist < -near_by * u, 0, m)).astype(np.float32), 1.1 * u)     # never far from the mask
-    b = (cv2.resize(m, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) > 0.5).astype(np.uint8)
-    D = blur(cv2.distanceTransform(b, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - b, cv2.DIST_L2, 5), 1.4) / 2
-    D = cv2.resize(D, (body.shape[1], body.shape[0]), interpolation=cv2.INTER_AREA)              # distance to the outline, below a pixel
-    t = blur(t, 1.1 * u)
-    slope = np.hypot(cv2.Sobel(t, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(t, cv2.CV_32F, 0, 1, ksize=3)) / 8
-    here = ((np.abs(D) < u) & (slope > 0.02 / u)).astype(np.float32) * sure ** 2
-    width = np.clip(1 / (np.sqrt(2 * np.pi) * np.maximum(slope, 0.02 / u)), 0, 5 * u)
-    width = np.sqrt(np.maximum(width ** 2 - (1.25 * u) ** 2, (0.55 * u) ** 2))                  # without the smoothing done here
-    width = (blur(width * here, 5 * u) + 1e-3 * hole_width * u) / (blur(here, 5 * u) + 1e-3)
-    alpha = np.clip((0.5 * (1 + np.tanh(0.8 * D / width)) - 0.02) / 0.96, 0, 1).astype(np.float32)
+    if alpha is None:
+        lab = [cv2.cvtColor((np.clip(v, 0, 1) ** (1 / 2.2)).astype(np.float32), cv2.COLOR_RGB2LAB) for v in (F, B)]
+        c2 = ((lab[0] - lab[1]) ** 2).sum(2)
+        sure = c2 ** 2 / (c2 ** 2 + 32.0 ** 4)                      # with little contrast (skin), or in holes with a dark gap round
+        n, lb, st, _ = cv2.connectedComponentsWithStats(1 - body, connectivity=4)                   # the part, the mask decides
+        inside = (st[:, 0] > 0) & (st[:, 1] > 0) & (st[:, 0] + st[:, 2] < body.shape[1]) & (st[:, 1] + st[:, 3] < body.shape[0])
+        hole = (inside[lb] & (body == 0)).astype(np.uint8)
+        sure = blur(np.where(cv2.dilate(hole, disc(10 * u)) > 0, 0, sure).astype(np.float32), 2 * u)
+        m = sure * t + (1 - sure) * blur(body.astype(np.float32), 2 * u)
+        m = blur(np.where(dist > near_by * u, 1, np.where(dist < -near_by * u, 0, m)).astype(np.float32), 1.1 * u)     # never far from the mask
+        b = (cv2.resize(m, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) > 0.5).astype(np.uint8)
+        D = blur(cv2.distanceTransform(b, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - b, cv2.DIST_L2, 5), 1.4) / 2
+        D = cv2.resize(D, (body.shape[1], body.shape[0]), interpolation=cv2.INTER_AREA)              # distance to the outline, below a pixel
+        t = blur(t, 1.1 * u)
+        slope = np.hypot(cv2.Sobel(t, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(t, cv2.CV_32F, 0, 1, ksize=3)) / 8
+        here = ((np.abs(D) < u) & (slope > 0.02 / u)).astype(np.float32) * sure ** 2
+        width = np.clip(1 / (np.sqrt(2 * np.pi) * np.maximum(slope, 0.02 / u)), 0, 5 * u)
+        width = np.sqrt(np.maximum(width ** 2 - (1.25 * u) ** 2, (0.55 * u) ** 2))                  # without the smoothing done here
+        width = (blur(width * here, 5 * u) + 1e-3 * hole_width * u) / (blur(here, 5 * u) + 1e-3)
+        alpha = np.clip((0.5 * (1 + np.tanh(0.8 * D / width)) - 0.02) / 0.96, 0, 1).astype(np.float32)
     B = np.minimum(B, blur(cv2.erode(A, disc(3 * u)), u))       # whatever is brighter than the surroundings near the edge is cream
     k = np.clip((dist + 18 * u) / (9 * u), 0, 1)
     k = k if keep is None else k * (1 - keep)                   # the cream marks on the dial are not leftovers
@@ -188,7 +189,17 @@ def soft_edge(A, body, u, hole_width=1.2, near_by=7, keep=None):
     return alpha, F, rest
 
 
-def paint(a, body, u=1.0, fill_light=1.0, slack=1.0, keep=None):
+def darken(L, u=1.0, fill_light=1.0):
+    """Lightness of the cream filament to the colour of the black one, in linear light."""
+    lum = np.where(L > 8, ((L + 16) / 116) ** 3, L / 903.3) * ALBEDO * fill_light
+    base = np.where(lum > 0.008856, 116 * np.cbrt(lum) - 16, 903.3 * lum)
+    fine = L - blur(L, 6 * u)                                   # layer lines, bevels
+    base = base + np.clip(np.where(fine > 0, 1.1 * fine, 0.6 * fine), -5, 16)
+    dark = cv2.merge([np.clip(base, 1.5, 70), np.full_like(L, TINT[0]), np.full_like(L, TINT[1])]).astype(np.float32)
+    return cv2.cvtColor(dark, cv2.COLOR_LAB2RGB).clip(0, 1) ** 2.2
+
+
+def paint(a, body, u=1.0, fill_light=1.0, slack=1.0, keep=None, alpha=None):
     """a: RGB float 0..1; body: mask 0/1. Repaint the body black. u: see soft_edge. slack: how much brighter than filmed a
     pixel at the edge may get; above 1 for clips that the phone sharpened, to lose their dark line around the body."""
     if body.sum() < 50:
@@ -198,15 +209,9 @@ def paint(a, body, u=1.0, fill_light=1.0, slack=1.0, keep=None):
     s = (slice(max(y - g, 0), y + h + g), slice(max(x - g, 0), x + w + g))
     body, A = body[s].astype(np.uint8), (a[s].clip(0, 1) ** 2.2).astype(np.float32)
     look = (1.2, 5) if slack == 1 else (0.75, 2)                # the 4K clips are sharper
-    alpha, F, rest = soft_edge(A, body, u, *look, None if keep is None else keep[s])
+    alpha, F, rest = soft_edge(A, body, u, *look, None if keep is None else keep[s], None if alpha is None else alpha[s])
     k = blur(cv2.erode(body, disc(4 * u)).astype(np.float32), u)[..., None]
-    L = cv2.cvtColor(((A * k + F * (1 - k)).clip(0, 1) ** (1 / 2.2)).astype(np.float32), cv2.COLOR_RGB2LAB)[..., 0]
-    lum = np.where(L > 8, ((L + 16) / 116) ** 3, L / 903.3) * ALBEDO * fill_light
-    base = np.where(lum > 0.008856, 116 * np.cbrt(lum) - 16, 903.3 * lum)
-    fine = L - blur(L, 6 * u)                                   # layer lines, bevels
-    base = base + np.clip(np.where(fine > 0, 1.1 * fine, 0.6 * fine), -5, 16)
-    dark = cv2.merge([np.clip(base, 1.5, 70), np.full_like(L, TINT[0]), np.full_like(L, TINT[1])]).astype(np.float32)
-    dark = cv2.cvtColor(dark, cv2.COLOR_LAB2RGB).clip(0, 1) ** 2.2
+    dark = darken(cv2.cvtColor(((A * k + F * (1 - k)).clip(0, 1) ** (1 / 2.2)).astype(np.float32), cv2.COLOR_RGB2LAB)[..., 0], u, fill_light)
     alpha = alpha[..., None]
     mix = dark * alpha + rest * (1 - alpha)                     # mixed in linear light, as a lens does
     mix = np.minimum(mix, np.where(alpha > 0.995, 9, A * slack + 0.002))         # cream turned black only ever gets darker
@@ -276,6 +281,34 @@ def bgr_lab(f, blur=1.2):
     return cv2.cvtColor(cv2.GaussianBlur(f, (0, 0), blur).astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
 
 
+def hold(ref, frames, maps, panel):
+    """Tracked maps made steady. A finger over the toy can pull the point tracking off by a few pixels for a frame or two. So
+    turn and size, which change slowly, are smoothed over time, and the position is measured on the lower end of the fan
+    side, which no hand ever covers."""
+    def gray(f):
+        return blur(cv2.cvtColor(cv2.resize(f, None, fx=1 / Z, fy=1 / Z, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.float32), 1.0)
+    R, M = gray(ref), np.array(maps, float)
+    x, y = (int(max(q[c] for q in panel)) for c in (0, 1))
+    area = np.zeros(R.shape, np.uint8)
+    area[y - 150:y + 60, max(x - 170, 0):x + 14] = 255
+    c = np.array([x - 78.0, y - 45.0])
+    at = M[:, :, :2] @ c + M[:, :, 2]
+    L = gaussian_filter1d(median_filter(M[:, :, :2], (9, 1, 1), mode="nearest"), 1.5, axis=0, mode="nearest")
+    out = []
+    for f, turn, p in zip(frames, L, at):
+        A = np.column_stack([turn, p - turn @ c])
+        size = (R.shape[1], R.shape[0])
+        try:
+            _, W = cv2.findTransformECC(cv2.warpAffine(R, A, size), gray(f), np.float32([[1, 0, 0], [0, 1, 0]]), cv2.MOTION_TRANSLATION,
+                                        (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 80, 1e-5), cv2.warpAffine(area, A, size, flags=cv2.INTER_NEAREST), 3)
+            if np.abs(W[:, 2]).max() < 8:
+                A[:, 2] += W[:, 2]
+        except cv2.error:                                       # no match: the tracked position stays
+            pass
+        out.append(A)
+    return out
+
+
 def follow(ref, frames, r, spinning, cup):
     """Where the toy of the reference picture is in every frame: an affine map for the fan side, from points that agree with
     each other (hands and moving parts drop out), and how far the far side has moved against it, from the dial plate, the
@@ -341,12 +374,17 @@ def follow(ref, frames, r, spinning, cup):
     A, n = fit(mid, M)
     out, turn, seen = [None] * len(G), [None] * len(G), []
     out[mid], n2 = fit(mid, A); seen.append(n2)
+    for step in (1, -1):
+        k = mid + step
+        while 0 <= k < len(G):
+            A, _ = fit(k, out[k - step])
+            out[k], n2 = fit(k, A); seen.append(n2)
+            k += step
+    out = hold(ref, frames, out, r["panel"])
     turn[mid] = far(mid, out[mid], np.zeros(2))
     for step in (1, -1):
         k, last = mid + step, turn[mid] if turn[mid] is not None else np.zeros(2)
         while 0 <= k < len(G):
-            A, _ = fit(k, out[k - step])
-            out[k], n2 = fit(k, A); seen.append(n2)
             turn[k] = far(k, out[k], last)
             last = turn[k] if turn[k] is not None else last
             k += step
@@ -358,13 +396,36 @@ def follow(ref, frames, r, spinning, cup):
     return out, gaussian_filter1d(t, 1.2, axis=0, mode="nearest"), f"{min(seen)}+ points, turn seen in {len(known)} of {len(G)} frames, turn up to {np.abs(t).max():.1f}"
 
 
-def settle(frames, polys, reach, ks, tight=None):
+def edge_width(f, line, nor, span):
+    """How softly the filmed edge fades across an outline (standard deviation, frame pixels), and how sure that is."""
+    x0, y0 = np.maximum(line.min(0) - span - 4, 0).astype(int)
+    x1, y1 = np.minimum(line.max(0) + span + 4, (f.shape[1], f.shape[0])).astype(int)
+    if x1 - x0 < 8 or y1 - y0 < 8:
+        return np.full(len(line), 1.4), np.zeros(len(line))
+    lab, far = bgr_lab(f[y0:y1, x0:x1], 0.6), np.arange(-span, span + 1)
+    at = [np.float32(line[:, c, None] + nor[:, c, None] * far - (x0, y0)[c]) for c in (0, 1)]
+    v = cv2.remap(lab, at[0], at[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    ins, outs = (gaussian_filter1d(c, 4, axis=0, mode="wrap")[:, None] for c in (v[:, :4].mean(1), v[:, -4:].mean(1)))
+    d = ins - outs
+    c2 = (d ** 2).sum(2)
+    t = np.clip(((v - outs) * d).sum(2) / (c2 + 1e-3), 0, 1)
+    c2 = c2[:, 0]
+    seen = (line[:, 0] > 3) & (line[:, 0] < f.shape[1] - 3) & (line[:, 1] > 3) & (line[:, 1] < f.shape[0] - 3)
+    t = gaussian_filter1d(t, 0.8, axis=1)                       # from the steepest place: shading beside the edge doesn't count
+    slope = np.maximum(-np.diff(t[:, 3:-3], axis=1).min(1), 0.02)
+    return np.sqrt(np.maximum((0.399 / slope) ** 2 - 1.0, 0.25)), c2 ** 2 / (c2 ** 2 + 32.0 ** 4) * seen
+
+
+def settle(frames, polys, reach, ks, tight=None, calm=None, span=14):
     """Outlines pulled onto the filmed edges. polys: the traced or tracked outline for every frame, with the same points;
     reach: how far (frame pixels) the edge may be; tight: {side: (inwards, outwards)} for sides with skin behind them. Along the outline the shift may only change slowly, so it can't jump into
-    a neighbour of similar colour, and it is smoothed over time, so the edge doesn't wobble. Returns {frame: outline}."""
+    a neighbour of similar colour, and it is smoothed over time, so the edge doesn't wobble. Returns {frame: outline}.
+    calm: for a tracked, rigid outline: how slowly (in frames) it may drift from the track; 0 for a hand. Then the softness of
+    the edge is measured as well, one value per point for the whole shot (for a hand: per frame), so it can't pulse.
+    Returns {frame: outline} and {frame: softness}. span: how far (frame pixels) to look for the soft edge."""
     P = np.array(polys, float) * Z
     n = np.maximum(np.ceil(np.linalg.norm(np.roll(P, -1, 1) - P, axis=2).max(0) / 3).astype(int), 2)
-    off, need = np.arange(-reach, reach + 1), sorted({q for k in ks for q in range(max(k - 2, 0), min(k + 3, len(frames)))})
+    off, need = np.arange(-reach, reach + 1), sorted({q for k in ks for q in range(max(k - 2, 0), min(k + 3, len(frames)))}) if not calm else range(len(frames))
     side = np.repeat(np.arange(len(n)), n)
     free = np.array([(tight or {}).get(i, (reach, reach)) for i in side])
     pts, nor, shift = {}, {}, {}
@@ -397,6 +458,19 @@ def settle(frames, polys, reach, ks, tight=None):
             line[a] = x
             x += back[a, x]
         pts[k], nor[k], shift[k] = p, q, off[line[len(p):2 * len(p)]].astype(float)
+    if calm is not None:
+        o = np.array([shift[k] for k in need])
+        if calm:                                                # stray readings out, then only slow drift
+            o = gaussian_filter1d(median_filter(o, (7, 1), mode="nearest"), calm, axis=0, mode="nearest")
+        o = gaussian_filter1d(o, 3, axis=1, mode="wrap")
+        line = {k: pts[k] + nor[k] * v[:, None] for k, v in zip(need, o)}
+        got = {k: edge_width(frames[k], line[k], nor[k], span) for k in need}
+        sums = {k: np.array([v[0] * v[1], v[1]]) for k, v in got.items()}
+        if calm:
+            whole = sum(sums.values())
+            sums = {k: whole / len(sums) for k in sums}
+        soft = {k: gaussian_filter1d(v, 8, axis=1, mode="wrap") for k, v in sums.items()}
+        return ({k: line[k] / Z for k in ks}, {k: np.clip((soft[k][0] + 0.03 * 1.4) / (soft[k][1] + 0.03), 0.9, 4.5 if calm else 9) for k in ks})
     out = {}
     for k in ks:
         near = [q for q in range(k - 2, k + 3) if q in shift]
@@ -505,33 +579,64 @@ def coffee(lab, limit):
     return m
 
 
-def fingers(f, soft, redder, lighter, house, face):
-    """The hand where it covers the body: started from pixels much redder than the body is there without a hand, and cut out
-    along the real edges."""
-    small = lambda v: cv2.resize(v.astype(np.float32), None, fx=1 / Z, fy=1 / Z, interpolation=cv2.INTER_AREA)
-    L, A, B = (small(soft[..., c]) for c in range(3))
-    C, hue, red, light, h = np.hypot(A, B), np.arctan2(B, A), small(redder), small(lighter), small(house) > 0.5
-    skin = (A > 13) & (B < 27) & (C < 48) & (hue < 1.05) & (hue > 0.05)
-    never = small(face) > 0.2                                   # glows red, and no finger comes there
-    k = lambda n: np.ones((n, n), np.uint8)
-    sure = cv2.erode(((red > 10) & skin & h).astype(np.uint8), k(3))
-    if sure.sum() < 60:
-        return np.zeros(house.shape, np.uint8)
-    body = cv2.erode(((red < 3.5) & (np.abs(light) < 12) & h).astype(np.uint8), k(3))
-    lab = np.where(h, np.where((red > 6) & skin | (light > 14) & (A > 3), cv2.GC_PR_FGD, cv2.GC_PR_BGD), np.where(skin, cv2.GC_PR_FGD, cv2.GC_BGD)).astype(np.uint8)
-    lab[body > 0] = cv2.GC_BGD; lab[sure > 0] = cv2.GC_FGD; lab[never] = cv2.GC_BGD
-    x, y, w, hh = cv2.boundingRect(cv2.dilate(h.astype(np.uint8), k(41)))
-    g = cv2.resize(f, None, fx=1 / Z, fy=1 / Z, interpolation=cv2.INTER_AREA)
-    cut = (slice(y, y + hh), slice(x, x + w))
-    part = lab[cut].copy()
-    cv2.grabCut(g[cut].copy(), part, None, np.zeros((1, 65)), np.zeros((1, 65)), 3, cv2.GC_INIT_WITH_MASK)
-    m = np.zeros(h.shape, np.uint8)
-    m[cut] = np.isin(part, (cv2.GC_FGD, cv2.GC_PR_FGD))
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k(3))
-    n, lb = cv2.connectedComponents(m)                          # only pieces that hold clear skin
-    m = np.isin(lb, [v for v in np.unique(lb[sure > 0]) if v]).astype(np.uint8)
-    m = tidy(m, 900) * (~never)                                 # small holes belong to the finger
-    return (cv2.GaussianBlur(cv2.resize(m.astype(np.float32), (f.shape[1], f.shape[0]), interpolation=cv2.INTER_CUBIC), (0, 0), 1.8) > 0.55).astype(np.uint8)
+def fade(D, width):
+    return np.clip((0.5 * (1 + np.tanh(0.8 * D / width)) - 0.02) / 0.96, 0, 1).astype(np.float32)
+
+
+def distance(b):
+    """Signed distance to the outline of a mask that is twice the size of the result, in pixels of the result."""
+    D = blur(cv2.distanceTransform(b, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - b, cv2.DIST_L2, 5), 1.4) / 2
+    return cv2.resize(D, (b.shape[1] // 2, b.shape[0] // 2), interpolation=cv2.INTER_AREA)
+
+
+def feather(shape, line, width):
+    """Soft mask (0..1) of an outline in pixels. width: softness of the edge, one number or one per point."""
+    out, g = np.zeros(shape, np.float32), 40
+    x0, y0 = np.clip(np.floor(line.min(0)).astype(int) - g, 0, (shape[1], shape[0]))
+    x1, y1 = np.clip(np.ceil(line.max(0)).astype(int) + g, 0, (shape[1], shape[0]))
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return out
+    b, p = np.zeros((2 * (y1 - y0), 2 * (x1 - x0)), np.uint8), line - (x0, y0)
+    cv2.fillPoly(b, [np.int32(np.round(((p + 0.5) * 2 - 0.5) * 16))], 255, cv2.LINE_AA, 4)
+    if np.ndim(width):
+        n, v = np.zeros(((y1 - y0) // 4 + 2, (x1 - x0) // 4 + 2), np.float32), None
+        q = np.round(p / 4).astype(int)
+        ok = (q[:, 0] >= 0) & (q[:, 1] >= 0) & (q[:, 0] < n.shape[1]) & (q[:, 1] < n.shape[0])
+        v = n.copy()
+        np.add.at(n, (q[ok, 1], q[ok, 0]), 1); np.add.at(v, (q[ok, 1], q[ok, 0]), width[ok])
+        n, v = (sum(blur(c, z) for z in (4, 12)) for c in (n, v))
+        width = cv2.resize((v + 1e-5 * np.median(width)) / (n + 1e-5), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
+    out[y0:y1, x0:x1] = fade(distance((b > 127).astype(np.uint8)), width)
+    return out
+
+
+def soften(m, width):
+    """The same for a mask of pixels."""
+    return fade(distance((cv2.resize(blur(m.astype(np.float32), 1.1), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) > 0.5).astype(np.uint8)), width)
+
+
+def paint_soft(f, box, mask):
+    """Repaint a BGR frame of the five moves. box: x, y of the masks; mask: how much of each pixel is body, and the zones
+    of the fan (1 to 127) and of the dial (from 128). Everything here changes gradually with the pixel's colour: a yes or no
+    would blink from frame to frame."""
+    (x, y), (h, w) = box, mask.shape[:2]
+    s = (slice(y, y + h), slice(x, x + w))
+    a, alpha = f[s][..., ::-1].astype(np.float32) / 255, mask[..., 0].astype(np.float32) / 255
+    fan = np.where(mask[..., 1] < 128, mask[..., 1] / 127.0, 0).astype(np.float32)
+    dial = np.where(mask[..., 1] >= 128, (mask[..., 1] - 128.0) / 127, 0).astype(np.float32)
+    lab = cv2.cvtColor(blur(a, 0.8), cv2.COLOR_RGB2LAB)
+    C = np.hypot(lab[..., 1], lab[..., 2])
+    k = 0.8 * dial * ramp(lab[..., 0], 40, 30) * ramp(C, 24, 16)                       # the plate loses its brown cast
+    own = cv2.cvtColor(a, cv2.COLOR_RGB2LAB)
+    for c in (1, 2):
+        own[..., c] += (TINT[c - 1] - own[..., c]) * k
+    a = np.where(k[..., None] > 0, cv2.cvtColor(own.astype(np.float32), cv2.COLOR_LAB2RGB), a).astype(np.float32)
+    out = paint(a, (alpha > 0.5).astype(np.uint8), 1.0, 1.0, 1.0, blur(cv2.erode(dial, disc(2)), 1.0), alpha)
+    k = (fan * ramp(lab[..., 1], -13, -3) * ramp(lab[..., 0], 48, 36))[..., None]      # between the spokes one looks into the body
+    out = ((out.clip(0, 1) ** 2.2 * (1 - k) + darken(own[..., 0]) * k).clip(0, 1) ** (1 / 2.2)).astype(np.float32)
+    whole = f.copy()
+    whole[s] = np.where((alpha[..., None] > 0) | (np.abs(out - f[s][..., ::-1] / 255.0).max(2, keepdims=True) > 0.002), out[..., ::-1] * 255 + 0.5, f[s]).clip(0, 255).astype(np.uint8)
+    return whole
 
 
 def paint_clip(f, mask, slack=1.0):
@@ -576,43 +681,76 @@ def clip_masks(shot, frames, ref=None, only=None):
         rl = bgr_lab(ref, 2.0)
         if "hide" in r:                                         # a finger in the reference picture
             rl[fill(np.zeros(ref.shape[:2], np.uint8), [r["hide"]], Z, 1) > 0] = (52, 8, 24)
-        ks = list(only or range(len(frames)))
-        place = lambda n, k: cv2.transform(np.float32([q[:2] for q in r[n]])[None], maps[k])[0] + np.float32([q[2] * turns[k] for q in r[n]])
-        house_at = settle(frames, [place("body", k) for k in range(len(frames))], 14, ks)
-        tips = [settle(frames, [between(tip, k) for k in range(len(frames))], 7, ks) for tip in data["tips"]["1"]] if shot == 1 else []
-        for k in ks:
-            f, M, t = frames[k], maps[k], turns[k]
-            lab, size, none = bgr_lab(f), (f.shape[1], f.shape[0]), np.zeros(f.shape[:2], np.uint8)
-            area = lambda n: fill(none.copy(), [place(n, k)], Z, 1)
-            soft = cv2.GaussianBlur(lab, (0, 0), 1.6)
-            redder, lighter = np.full(none.shape, 99, np.float32), np.full(none.shape, 99, np.float32)
-            for w in (0, 0.5, 1):                               # compared with the toy without a hand, for near and far parts
-                A = M.copy(); A[:, 2] = Z * (A[:, 2] + w * t)
-                was = cv2.warpAffine(rl, A, size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-                redder = np.minimum(redder, soft[..., 1] - was[..., 1]); lighter = np.minimum(lighter, soft[..., 0] - was[..., 0])
-            face, panel, top = area("face"), area("panel"), area("body")
-            y0 = int(np.float32([cv2.transform(np.float32([q[:2]])[None], M)[0, 0, 1] for q in r["body"]]).min() * Z)
-            glow = face.copy(); glow[:y0 + 110] = top[:y0 + 110] * (panel[:y0 + 110] == 0)        # light shines through the rim on top
-            part = clip_part(lab, panel, glow)
-            screws = cv2.warpAffine((clip_part(rl, np.ones(none.shape, np.uint8), none) * (rl[..., 1] > 20)).astype(np.float32),
-                                    np.column_stack([M[:, :2], Z * M[:, 2]]), size) * panel
-            hand = none
-            if shot == 1:                                       # pale nails on a pale body: traced by hand
-                for tip in tips:
-                    hand = fill(hand, [tip[k]], Z, 1)
-            elif shot == 5:
-                hand = fingers(f, soft, redder, lighter, top * (face == 0), np.maximum(face, area("clear")))
-            house = fill(none.copy(), [house_at[k]], Z, 1)
-            m = house.astype(np.float32) * (1 - part) * (1 - np.clip(screws * 1.5, 0, 1)) * (1 - hand)
-            dial = area("dial")                                 # at its rim only what is really dark belongs to the plate
-            border = (cv2.erode(dial, np.ones((11, 11), np.uint8)) == 0) & (lab[..., 0] > 27) & (np.hypot(lab[..., 1], lab[..., 2]) > 11) & (cv2.dilate(area("knob"), np.ones((9, 9), np.uint8)) == 0)
-            m[(dial > 0) & ~border] = 0
+        ks, N = list(only or range(len(frames))), len(frames)
+        move = lambda q, k: cv2.transform(np.float32([p[:2] for p in q])[None], maps[k])[0] + np.float32([p[2] * turns[k] for p in q])
+        place = lambda n, k: move(r[n], k)
+        # parts that sit still on the toy are found once, in the reference picture, and move with it
+        rl = bgr_lab(ref)
+        whole, none = (lambda n: fill(np.zeros(ref.shape[:2], np.uint8), [[p[:2] for p in r[n]]], Z, 1)), np.zeros(ref.shape[:2], np.uint8)
+        panel, dial, knob = whole("panel"), whole("dial"), whole("knob")
+        lines = lambda m, small: [c[:, 0] / Z for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0] if cv2.contourArea(c) > small]
+        red = tidy((clip_part(rl, np.ones_like(none), none) > 0.5) & (rl[..., 1] > 15) & (panel > 0), 300)
+        screws = [[(x, y, 0) for x, y in c] for c in lines(red, 500)]
+        green = cv2.morphologyEx(((rl[..., 1] < -9) & (panel > 0)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        fan = [(x, y, 0) for x, y in cv2.convexHull(np.float32(np.vstack([c for c in lines(green, 300)])))[:, 0]]
+        border = (cv2.erode(dial, np.ones((11, 11), np.uint8)) == 0) & (rl[..., 0] > 27) & (np.hypot(rl[..., 1], rl[..., 2]) > 11) & (cv2.dilate(knob, np.ones((9, 9), np.uint8)) == 0)
+        plate = max(lines(tidy((dial > 0) & ~border, 900), 900), key=len)             # at its rim only what is really dark
+        plate = [(x, y, float(np.clip((r["front"][0] - x) / r["front"][1], 0, 1))) for x, y in plate]
+
+        house, width = settle(frames, [place("body", k) for k in range(N)], 14, ks, calm=3)
+        hands = []
+        for n, tip in enumerate(data["tips"].get(str(shot), [])):
+            hands.append(settle(frames, [between(tip, k) for k in range(N)], 4 if (shot, n) == (5, 1) else 10, ks, calm=4 if (shot, n) == (5, 1) else 0, span=18))
+        every = np.vstack([house[k] for k in ks]) * Z
+        x0, y0 = np.maximum(every.min(0).astype(int) - 60, 0)
+        x1, y1 = np.minimum(every.max(0).astype(int) + 60, (frames[0].shape[1], frames[0].shape[0]))
+        at, shape = (int(x0), int(y0)), (int(y1 - y0), int(x1 - x0))
+        px = lambda q: np.asarray(q, float) * Z - at
+
+        def colour(k):
+            """Lever, collar and coffee, by colour."""
+            f = frames[k]
+            lab, zero = bgr_lab(f), np.zeros(f.shape[:2], np.uint8)
+            area = lambda n: fill(zero.copy(), [place(n, k)], Z, 1)
+            side, top, glow = area("panel"), area("body"), area("face")
+            t = int(place("body", k)[:, 1].min() * Z)
+            glow[:t + 110] = top[:t + 110] * (side[:t + 110] == 0)                      # light shines through the rim on top
+            m = ((clip_part(lab, side, glow) > 0.5) & (side == 0)).astype(np.uint8)
             if shot == 4:
-                m[coffee(lab, int(np.float32([q[0] for q in r["panel"]]).min() * Z) + 60) > 0] = 0
-            m = tidy(m, 260)
-            m[(cv2.erode(dial, np.ones((3, 3), np.uint8)) > 0) & (m == 0) & (lab[..., 0] < 38) & (np.hypot(lab[..., 1], lab[..., 2]) < 20)] = 2
-            out.append(m)
-        return out, info
+                m = np.maximum(m, coffee(lab, int(np.float32([q[0] for q in r["panel"]]).min() * Z) + 60))
+            return tidy(m[at[1]:at[1] + shape[0], at[0]:at[0] + shape[1]], 260)
+        seen = {}
+        for k in ks:
+            near = [min(max(q, 0), N - 1) for q in (k - 1, k, k + 1)]
+            for q in near:
+                if q not in seen:
+                    seen[q] = colour(q)
+            part = np.median(np.stack([seen[q] for q in near]), axis=0)                  # nothing appears for a single frame
+            low = int(px(place("face", k))[:, 1].max())
+            if shot != 2:                                       # the lever stands still on the toy: average it over seven frames
+                sums = 0
+                for q in range(max(k - 3, 0), min(k + 4, N)):
+                    if q not in seen:
+                        seen[q] = colour(q)
+                    inv = cv2.invertAffineTransform(maps[q])
+                    A = maps[k][:, :2] @ inv[:, :2]
+                    b = Z * (maps[k][:, :2] @ inv[:, 2] + maps[k][:, 2] - A @ (0.5 * turns[q]) + 0.5 * turns[k])
+                    b = b + A @ np.array(at, float) - at
+                    w = np.exp(-(q - k) ** 2 / 6.0)
+                    sums = sums + w * np.dstack([cv2.warpAffine(v, np.column_stack([A, b]), shape[::-1]) for v in (seen[q].astype(np.float32), np.ones(shape, np.float32))])
+                part = np.where(np.arange(shape[0])[:, None] < low, sums[..., 0] / np.maximum(sums[..., 1], 1e-3), part)
+            seen = {q: v for q, v in seen.items() if q >= k - 3}
+            hand, about = np.zeros(shape, np.float32), np.zeros(shape, np.float32)
+            for line, soft in hands:
+                hand = np.maximum(hand, feather(shape, px(line[k]), soft[k]))
+                about = np.maximum(about, feather(shape, px(line[k]), 2 * soft[k] + 1.5))
+            face, gap = feather(shape, px(move(plate, k)), 1.2), feather(shape, px(move(fan, k)), 1.3)
+            m = feather(shape, px(house[k]), width[k]) * (1 - soften(part, 1.2)) * (1 - face) * (1 - gap) * (1 - hand)
+            for c in screws:
+                m *= 1 - feather(shape, px(move(c, k)), 1.2)
+            face, gap = face * (1 - hand), gap * (1 - np.maximum(hand, np.clip(1.6 * about, 0, 1)))
+            out.append(np.dstack([m * 255 + 0.5, np.where(face > gap, 128 + 127 * face, 127 * gap) + 0.5]).clip(0, 255).astype(np.uint8))
+        return (at, out), info
     o, kn = data["outline"][str(shot)], data["knob"][str(shot)]
     ks = list(only or range(len(frames)))
     house_at = settle(frames, [between(o, k) for k in range(len(frames))], 14, ks, {15: (1, 6), 7: (3, 3)} if shot == 0 else {11: (1, 6)})
@@ -626,11 +764,16 @@ def clip_masks(shot, frames, ref=None, only=None):
             part = np.maximum(clip_part(lab, np.zeros_like(near), near, 62), screws)
         m = house * (1 - part)
         m[dial_zone(lab, knob_at(frames, kn, k)) > 0] = 0
-        out.append(tidy(m, 4000 if shot == 0 else 120))                                # in the pull-back, highlights on the green collar
+        m = tidy(m, 4000 if shot == 0 else 120)                 # in the pull-back, highlights on the green collar
+        n, lb, st, _ = cv2.connectedComponentsWithStats(m, connectivity=4)
+        m[(st[:, 4] < 700)[lb] & (m == 1)] = 0                  # dots in the screws, which came and went
+        out.append(m)
     return out, "key-framed"
 
 
-def mask_code():
-    """Everything the clip masks depend on, so that they are only worked out again when it changes (not for the paint)."""
-    used = (ramp, fill, tidy, between, bgr_lab, follow, settle, dial_zone, clip_part, lever_and_screws, knob_at, coffee, fingers, clip_masks)
-    return "".join(inspect.getsource(f) for f in used) + json.dumps(traced())
+def mask_code(shot):
+    """Everything the masks of a shot depend on, so that they are only worked out again when it changes (not for the paint)."""
+    data, n = traced(), str(shot)
+    own = [data["rigid"][RIGID[shot]], data["tips"].get(n)] if shot in RIGID else [data["outline"][n], data["knob"][n]]
+    used = (ramp, fill, tidy, between, bgr_lab, hold, follow, settle, dial_zone, clip_part, lever_and_screws, knob_at, coffee, blur, distance, fade, feather, soften, edge_width, clip_masks)
+    return "".join(inspect.getsource(f) for f in used) + json.dumps(own)

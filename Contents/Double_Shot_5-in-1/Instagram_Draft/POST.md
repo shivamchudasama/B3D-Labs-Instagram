@@ -97,6 +97,7 @@ Edits:
 - **Colour:** exposure and white balance set from the toy's cream body as filmed; reds that the phone showed as pink, and maroon as purple, turned back.
 - **Black body:** the body is tracked through every shot and repainted as in the photos; hands, lever, dial and fan stay in front of it.
 - **Soft edges (revision 2 of the black version):** the user saw jagged edges around the black body. Its outline is now taken from the filmed edge and fades as softly as it does there, without the thin pale and dark lines around it.
+- **No flicker (revision 3):** the user saw flicker at 0:10 to 0:13. The gaps in the fan, the outline of the flicking finger and the softness of the edges were worked out afresh in every frame; now they are fixed for the whole shot and move with the toy. At 12.57 and 12.60 s the black had also slipped off the toy by 6 px, because the finger hid the points it is tracked by; it is now tracked on the lower end of the fan side, which no hand covers.
 - **Cuts:** hard cuts on the beat (90 BPM).
 
 The end card's tagline says "car accessories", which doesn't describe this product; it is unchanged because the card is a fixed standard.

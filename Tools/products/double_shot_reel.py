@@ -207,7 +207,7 @@ def frames_of(path):
 
 def mask_part(i):
     """Where the body masks of shot i are kept."""
-    key = hashlib.md5((os.path.basename(part(i)) + black.mask_code()).encode()).hexdigest()[:12]
+    key = hashlib.md5((os.path.basename(part(i)) + black.mask_code(i)).encode()).hexdigest()[:12]
     return part(i).replace(".mp4", f"_mask_{key}.npz")
 
 
@@ -223,7 +223,8 @@ def make_masks(i):
         c = cv2.VideoCapture(part(r["shot"])); c.set(cv2.CAP_PROP_POS_FRAMES, r["frame"])
         ref = c.read()[1]
     masks, info = black.clip_masks(i, frames_of(part(i)), ref)
-    np.savez_compressed(out + ".new.npz", masks=np.array(masks, np.uint8))
+    at, masks = masks if i in black.RIGID else ((0, 0), masks)
+    np.savez_compressed(out + ".new.npz", masks=np.array(masks, np.uint8), at=np.array(at))
     os.replace(out + ".new.npz", out)
     return f"{i} masks, {info}"
 
@@ -242,12 +243,15 @@ def blacken_shot(i):
     if os.path.exists(out):
         return None
     cv2.setNumThreads(3)
-    c, masks = cv2.VideoCapture(part(i)), np.load(mask_part(i))["masks"]
+    c, masks = cv2.VideoCapture(part(i)), np.load(mask_part(i))
+    at, masks = masks["at"], masks["masks"]
     writer = imageio_ffmpeg.write_frames(out + ".new.mp4", (W, H), fps=FPS, codec="libx264", pix_fmt_in="bgr24", pix_fmt_out="yuv420p",
                                          macro_block_size=8, output_params=["-crf", "9", "-preset", "veryfast"])
     writer.send(None)
     for m in masks:
-        writer.send(np.ascontiguousarray(black.paint_clip(c.read()[1], m, 2.2 if SHOTS[i]["clip"] == "IMG_2996" else 1.0)))
+        f = c.read()[1]
+        f = black.paint_soft(f, at, m) if i in black.RIGID else black.paint_clip(f, m, 2.2)
+        writer.send(np.ascontiguousarray(f))
     writer.close()
     os.replace(out + ".new.mp4", out)
     return f"{i} black"
