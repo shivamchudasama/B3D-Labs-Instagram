@@ -1,6 +1,8 @@
-# Double Shot 5-in-1: Instagram post (DRAFT, not posted)
+# Double Shot 5-in-1: Instagram post (carousel POSTED, reel not yet)
 
-Status: **waiting for approval.** Nothing has been uploaded to Instagram.
+Status: **carousel posted** on 2026-12-29 (19:47 IST) through the API, with the caption below, from commit `9c07fea`: https://www.instagram.com/p/DhiRUAlmlxU/
+
+**Reel:** the user posts it from the Instagram app with a song of their choice: `DoubleShot_reel_no_music.mp4`, cover `DoubleShot_reel_cover.jpg`, caption `REEL_CAPTION.txt`. Add its link here once it is up.
 
 **Body colour: black (asked for by the user on 2026-12-28).** The toy was photographed and filmed with a cream body; the body is recoloured to black in every slide, the cover and the reel. The dial knob, the 9, the dot and the dial marks stay cream, and all coloured parts are as photographed. The cream version is in commit `e3da20d`; `BODY = "cream"` in `double_shot_carousel.py` builds it again.
 
@@ -130,8 +132,8 @@ One tiny espresso machine, five ways to fidget. Turn it, pull it, twist it, slid
 
 ## 3. Before publishing
 
-- [ ] Carousel approved
-- [ ] Reel approved, and music chosen (original track, or a song added in the app)
+- [x] Carousel approved and posted (2026-12-29)
+- [ ] Reel posted by the user from the app, with a song added there
 - [ ] Black version confirmed as one you can print and deliver (these pictures are recoloured, not photos of a black print)
 - [ ] Design credit: the captions and the reel say "3D printed in-house". If Double Shot is B3D Labs' own design, change it to "designed and 3D printed in-house"
 - [ ] Add the carousel alt text in the app
