@@ -6,7 +6,7 @@ Rebuild from `Tools/products/`: `world_tour_carousel.py`, `world_tour_reel.py <s
 
 **The globe's halves are lined up in the edit (asked for by the user on 2026-12-30).** The upper half turns against the lower one, and it was about 30° out of line in the photos and clips: South America sat too far west, Australia under India. `world_tour_globe.py` turns the lower half back about the globe's axis. In the photos the land is the photographed land, moved; coast that comes into view on slides 1 and 3 is taken from IMG_3033, and Madagascar's outline there is redrawn. The shot that shows the twist itself is left as filmed.
 
-**The fifth fidget is open.** Four moves can be seen on film: spin, slide, twist, turn. What the red button and the cream knob do was not filmed, so no slide, caption or shot claims it.
+**Four moves are named, by the user's choice (2026-12-30):** spin, slide, twist, turn. What the red button and the cream knob do was not filmed, so no slide, caption or shot claims it.
 
 **The raw video clips are not in the repo** (public, and they may carry voices from the background). They stay on the PC in `Contents/World_Tour_5-in-1/`; the reel script needs them there. The reel uses none of their sound.
 
@@ -108,6 +108,6 @@ Designed and 3D printed in-house at B3D Labs.
 
 - [ ] Carousel approved
 - [ ] Reel approved, with the original track or a song added in the app
-- [ ] Fifth fidget: say what the red button (or cream knob) does, then add it to slide 2, the captions and the reel
+- [x] Fidgets: keep the four named moves (decided 2026-12-30)
 - [x] Design credit: B3D Labs' own design (confirmed 2026-12-30)
 - [ ] Add the carousel alt text in the app
