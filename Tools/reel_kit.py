@@ -31,7 +31,7 @@ def view(a, cx, cy, vw):
     return cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
-def caption(frame, title, sub, t):
+def caption(frame, title, sub, t, top=230):
     """House caption: dark rounded pill in the upper third with a red accent bar, fading/sliding in."""
     if not title:
         return frame
@@ -46,7 +46,7 @@ def caption(frame, title, sub, t):
     bw = max(tb[2], sb[2]) + 80
     bh = (tb[3] - tb[1]) + ((sb[3] - sb[1]) + 22 if sub else 0) + 90
     x0 = (W - bw) // 2
-    y0 = int(230 + 30 * (1 - k))
+    y0 = int(top + 30 * (1 - k))
     a = int(255 * k)
     d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), 28, fill=(12, 12, 14, int(150 * k)))
     d.rectangle((W // 2 - 40, y0 + 18, W // 2 + 40, y0 + 24), fill=(235, 35, 45, a))
