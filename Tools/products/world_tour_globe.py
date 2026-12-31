@@ -147,7 +147,7 @@ def realign(img, pose, turn, lit=None, keep=None, band=6.0, donor=None, sea=(), 
     pose = tuple(float(v) for v in pose)
     h, w = img.shape[:2]
     cx, cy, R = pose[:3]
-    x0, x1, y0, y1 = max(int(cx - R * 1.06), 0), min(int(cx + R * 1.06), w), max(int(cy - R * 0.6), 0), min(int(cy + R * 1.06), h)
+    x0, x1, y0, y1 = max(int(cx - R * 1.06), 0), min(int(cx + R * 1.06), w), max(int(cy - R * (0.95 if dim else 0.6)), 0), min(int(cy + R * 1.06), h)
     a = img[y0:y1, x0:x1].astype(np.float32)
     p = (cx - x0, cy - y0, *pose[2:])
     y, x = np.mgrid[0:y1 - y0, 0:x1 - x0].astype(np.float32)
@@ -157,7 +157,12 @@ def realign(img, pose, turn, lit=None, keep=None, band=6.0, donor=None, sea=(), 
     H, S, V = cv2.split(cv2.cvtColor(u8, cv2.COLOR_BGR2HSV))
     ramp = lambda v, lo, hi: np.clip((v.astype(np.float32) - lo) / (hi - lo), 0, 1)
     other = ramp(S, 150, 185) * ramp(H, 8, 14) * ramp(H, 38, 34) * ramp(V, max(50, dim), max(80, dim * 1.3))                                 # the yellow band and pins
+    if dim:                                                     # cream lit by warm wood is orange too, but paler, and lies away from the band (only on the side facing the wood)
+        other = other * np.maximum(ramp(S, 180, 205) * ramp(lat, -band - 9, -band - 5), ramp(lon, -25, -12))
     other = cv2.morphologyEx(other.astype(np.float32), cv2.MORPH_CLOSE, np.ones((2 * round(px * 2) + 1,) * 2, np.uint8))
+    if lit is not None:                                         # clips: a reflection as yellow as the band is not the band
+        _, lab, st, _ = cv2.connectedComponentsWithStats((other > 0.02).astype(np.uint8))
+        other = other * (st[:, 4] >= 0.02 * R * R)[lab]
     other = np.maximum(other, ramp(S, 60, 95) * ramp(H, 40, 46) * ramp(H, 97, 90) * ramp(V, 25, 45))                 # the green frame
     other = np.maximum(other, ramp(S, 130, 160) * ramp(H, 158, 164) * ramp(V, 40, 60))                               # the red slider
     if keep is not None:
@@ -233,7 +238,7 @@ def realign(img, pose, turn, lit=None, keep=None, band=6.0, donor=None, sea=(), 
     base = fill(a, calm, (R * 0.05, R * 0.12, R * 0.3))
     c1 = np.maximum(c0, 1 - ramp(cv2.blur(1 - c0[..., 0], (2 * round(px * 1.5) + 1,) * 2), 0.0, 0.35)[..., None])   # no holes inside land
     c1 = c1 * (1 - cv2.GaussianBlur(empty, (0, 0), 1.2))[..., None]
-    out = out * c1 + (1 - c1) * base * np.clip(out / (fill(out, wet, (R * 0.03, R * 0.1)) + 1e-4), 0.75, 1.3)
+    out = out * c1 + (1 - c1) * base * np.clip(out / (fill(out, wet, (R * 0.03, R * 0.1)) + 1e-4), *((0.75, 1.3) if lit is None else (0.95, 1.05)))      # clips: no scratches from the old coast
     if madagascar is not None:
         q = np.float32(MADAGASCAR)
         ix, iy, _ = project(p, q[:, 0] - 47 + madagascar, q[:, 1])

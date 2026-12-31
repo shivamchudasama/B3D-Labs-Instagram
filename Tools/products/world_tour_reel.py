@@ -4,9 +4,9 @@
     python Tools/products/world_tour_reel.py --cover               # only the cover image (from IMG_3047)
     python Tools/products/world_tour_reel.py --shots 0 3           # render only these shots, for checking
 
-Cuts land on the beats of world_tour_music.py (96 BPM). Steadying, noise merging and grading come from
-extra_swirl_reel.py: the garden stays where it was filmed. The toy moves as the hand moved it (smooth=0.05: untouched);
-only in the calm shots its tremble is taken out. Smoothing quick movements bends the bench and drags the garden behind it.
+Cuts land on the beats of world_tour_music.py (96 BPM). Steadying and grading come from
+extra_swirl_reel.py, but nothing is bent: the garden stays where it was filmed and the toy moves as the hand moved it
+(smooth=0.05). Smoothing the toy's path or merging frames made the bench and garden behind it look watery.
 Before that, the two halves of the globe are lined up in every frame (world_tour_globe.py), except in the shot that
 shows them being twisted. Coordinates are on a 540x960 frame.
 
@@ -33,7 +33,7 @@ er.CREAM = (2.5, 16.0)
 # white: clip, second and box of the cream that sets exposure and white balance
 GARDEN = ("IMG_3029", 5.6, (95, 418, 165, 470), 80)
 SHOTS = [
-    dict(clip="IMG_3037", t=0.0, beats=4, smooth=6, turn=31, dim=105, spinning=True, lost=(22, 33, 45, 46, 57, 67, 74, 75), globe=(267, 433, 142, -0.396, -0.818), toy=(50, 140, 380, 800),
+    dict(clip="IMG_3037", t=0.0, beats=4, smooth=0.05, turn=31, dim=105, spinning=True, lost=(22, 33, 45, 46, 57, 67, 74, 75), globe=(267, 433, 142, -0.396, -0.818), toy=(50, 140, 380, 800),
          rigid=[(84, 226), (110, 152), (199, 152), (246, 236), (236, 294), (157, 310), (110, 383), (120, 498), (183, 577), (356, 582), (304, 624), (304, 718), (314, 792), (157, 771), (173, 614), (73, 519), (52, 362), (94, 310)],
          hand=[(40, 140), (420, 140), (560, 280), (560, 860), (100, 860), (40, 700)], view=((0, 0, 540), (10, 22, 516)), white=("IMG_3037", 1.25, (245, 305, 360, 350), 80)),
     dict(clip="IMG_3029", t=2.47, room=(200, 70, 540, 270), beats=3, smooth=0.05, turn=31, spinning=True, lost=(16, 22, 28, 37, 44, 45), globe=(245, 511, 104, 0.21, -0.93), toy=(130, 290, 440, 820),
@@ -42,7 +42,7 @@ SHOTS = [
     dict(clip="IMG_3029", t=4.35, room=(200, 70, 540, 190), beats=4, smooth=0.05, turn=31, sea=[(-90, 6, -60, -4)], globe=(158, 496, 96.5, 0.21, -0.93), toy=(50, 290, 330, 770),
          rigid=[(157, 304), (236, 304), (246, 372), (210, 404), (246, 446), (252, 561), (262, 624), (291, 703), (288, 739), (194, 762), (189, 671), (110, 614), (65, 519), (65, 477), (94, 414), (157, 399)],
          hand=[(40, 280), (340, 280), (430, 420), (420, 640), (330, 800), (240, 1000), (-20, 1000), (-20, 560)], view=((0, 70, 470), (0, 48, 492)), white=GARDEN),
-    dict(clip="IMG_3029", t=0.0, room=(200, 70, 540, 280), beats=4, smooth=2.5, turn=0, globe=None, toy=(140, 290, 440, 800),
+    dict(clip="IMG_3029", t=0.0, room=(200, 70, 540, 280), beats=4, smooth=0.05, turn=0, globe=None, toy=(140, 290, 440, 800),
          rigid=[(246, 299), (325, 299), (337, 362), (383, 414), (407, 498), (390, 603), (356, 655), (393, 729), (388, 781), (199, 786), (194, 729), (225, 703), (314, 614), (362, 582), (383, 509), (356, 435), (283, 399), (246, 383)],
          hand=[(120, 260), (450, 280), (460, 700), (420, 860), (300, 1000), (-20, 1000), (-20, 240)], view=((14, 60, 480), (24, 90, 450)), white=GARDEN),
     dict(clip="IMG_3029", t=7.20, room=(0, 75, 180, 330), beats=3, smooth=0.05, turn=31, sea=[(-90, 6, -60, -4)], globe=(209, 358, 105, 0.28, -0.94), toy=(90, 120, 410, 660),
@@ -96,9 +96,53 @@ def globe_path(shot, M):
     return np.array(out)
 
 
+def fit_globe(F, P):
+    """Correct the globe's pose in every frame, so that it also follows the toy tipping towards the camera, which the flat
+    tracking can't see. The globe as filmed is one rigid ball: its picture, unrolled, has to match that of the middle
+    frame. Fingers and the slider in front of it are outvoted. F: frames; P: poses on the 540 wide frame."""
+    r = len(F) // 2
+    lon, lat = np.meshgrid(np.arange(-60, 61, 2.5), np.arange(-55, 66, 2.5))
+    lab = [cv2.cvtColor(cv2.GaussianBlur(cv2.resize(f, (er.TW, 960), interpolation=cv2.INTER_AREA), (0, 0), 1.2).astype(np.float32) / 255, cv2.COLOR_BGR2LAB) for f in F]
+
+    def angles(p):
+        """Pose as x, y, radius, lean to the side and tip towards the camera (degrees)."""
+        return np.array([*p[:3], np.degrees(np.arctan2(p[3], -p[4])), np.degrees(np.arccos(min(np.hypot(p[3], p[4]), 1)))])
+
+    def pose(q):
+        a, b = np.radians(q[3]), np.radians(q[4])
+        return *q[:3], np.sin(a) * np.cos(b), -np.cos(a) * np.cos(b), 1 if b >= 0 else -1
+
+    def look(k, q):
+        """Colours of the globe's grid points for q = (*angles, turn about the axis), and which of them are in sight."""
+        u, v, d = wg.project(pose(q), lon + q[5], lat)
+        return cv2.remap(lab[k], u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR) * np.float32([0.7, 1, 1]), d
+
+    flat = [np.append(angles(p), 0) for p in P]
+    ref, seen = look(r, flat[r])
+    use = np.clip(seen, 0, 1) * (seen > 0.12)
+    out = [None] * len(F)
+    out[r] = flat[r]
+    for d in (1, -1):
+        k = r
+        while 0 <= k + d < len(F):
+            n = k + d
+            q = flat[n] + out[k] - flat[k]                      # expected: the same correction as in the frame before
+            for i in range(14):                                 # least squares in steps of about a pixel; outliers count less
+                step = 0.5 if i < 9 else 0.25
+                e = look(n, q)[0] - ref
+                J = np.stack([(look(n, q + s)[0] - look(n, q - s)[0]).ravel() / (2 * step) for s in np.eye(6) * step], 1)
+                w = np.repeat((use / (1 + ((e ** 2).sum(-1) / 64)))[..., None], 3, 2).ravel()
+                q = q - np.clip(np.linalg.solve((J * w[:, None]).T @ J + np.eye(6) * 1e-2 * w.sum() * np.diag([0, 0, 1, 0, 0, 0]), (J * w[:, None]).T @ e.ravel()), -3, 3)
+            out[n] = q
+            k = n
+    return [pose(q) for q in er.gaussian_filter1d(np.array(out), 0.6, axis=0, mode="nearest")]
+
+
 def align_globe(shot, F, M):
     P, z = globe_path(shot, M), F[0].shape[1] / er.TW
-    pose = lambda k: (P[k][0] * z, P[k][1] * z, P[k][2] * z, P[k][3], P[k][4])
+    if not shot.get("spinning"):
+        P = fit_globe(F, P)
+    pose = lambda k: (P[k][0] * z, P[k][1] * z, P[k][2] * z, *P[k][3:])
     r, chart = len(F) // 2, None
     lit = wg.light(F[r].astype(np.float32) / 255, pose(r))
     if shot.get("spinning"):
@@ -155,6 +199,7 @@ def render_video(shot, n, send):
         er.track_body = lambda *a: M                            # tracked once is enough
         return align_globe(shot, F, M) if shot["turn"] else F
     er.read = frames
+    er.merge = lambda center, others: center.astype(np.float32)         # merging lines the frames up on the toy: the wood behind it turns watery
     if "room" in shot:
         er.track = lambda G, r, _: still(G, r, shot["room"])
     return er.render_video(shot, n, send)
@@ -189,7 +234,7 @@ def render_shot(i, out):
 def part(i):
     """Where shot i is kept between runs; the name changes with its settings and with the code that renders it."""
     code = inspect.getsource(wg) + (inspect.getsource(car) + inspect.getsource(render_photo) if "photo" in SHOTS[i] else
-                                    "".join(inspect.getsource(f) for f in (read, track_toy, globe_path, align_globe, spin, follow, still, true_reds, render_video)))
+                                    "".join(inspect.getsource(f) for f in (read, track_toy, globe_path, fit_globe, align_globe, spin, follow, still, true_reds, render_video)))
     key = hashlib.md5(f"{SHOTS[i]}{frame_counts()[i]}{code}".encode()).hexdigest()[:12]
     return os.path.join(tempfile.gettempdir(), "world_tour_shots", f"{i}_{key}.mp4")
 

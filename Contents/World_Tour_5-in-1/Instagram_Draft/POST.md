@@ -79,7 +79,8 @@ Clips not used: IMG_3028 (the halves are about 80° out of line), IMG_3036 and 3
 Edits:
 
 - **Globe:** the halves are lined up in every clip except the twist. In the two spinning shots the land south of the equator is painted from `Tools/products/world_tour_south.png` (traced from the photos), following the globe's measured rotation and its motion blur.
-- **Steady:** the garden moves by 0.2 to 0.3 px in the spin, twist and ring shots, and by under 1 px in the opening and the slider shot. The toy moves as the hand moved it.
+- **Steady, nothing bent (2026-12-31):** the user found the background watery at 6–10 s. Smoothing the hand's movement had bent the bench and garden behind the toy (about 9 px in the twist shot), and merging frames had smeared them. Both are off in every clip: the garden clips are only shifted, and match the raw footage to about 0.3 px. The toy moves as the hand moved it.
+- **Globe's tilt:** in the slider and ring shots the lined-up lower half follows the toy as it tips towards the camera.
 - **Colour:** exposure and white balance set from the cream land; pink sheen on the red parts turned back to red.
 - **Captions** sit higher than in the earlier reels, so they don't cover the red button.
 - **Cuts:** hard cuts on the beat (96 BPM).
