@@ -1,6 +1,8 @@
-# World Tour 5-in-1: Instagram posts (DRAFT)
+# World Tour 5-in-1: Instagram posts (carousel POSTED, reel not yet)
 
-Status: **draft, nothing posted yet**. Each post needs the user's go-ahead.
+Status: **carousel posted** on 2026-12-31 (12:52 IST) through the API, with the caption below, from commit `a9b19f0`: https://www.instagram.com/p/DhmrfjEl0tk/
+
+**Reel:** not posted; it needs the user's go-ahead.
 
 Rebuild from `Tools/products/`: `world_tour_carousel.py`, `world_tour_reel.py <silent.mp4>` (`--cover` for the cover) and `world_tour_music.py <out.wav>`; then `reel_kit.mux()` (with music) or `reel_kit.compress()` (without).
 
@@ -106,7 +108,7 @@ Designed and 3D printed in-house at B3D Labs.
 
 ## 3. Before publishing
 
-- [ ] Carousel approved
+- [x] Carousel approved and posted (2026-12-31)
 - [ ] Reel approved, with the original track or a song added in the app
 - [x] Fidgets: keep the four named moves (decided 2026-12-30)
 - [x] Design credit: B3D Labs' own design (confirmed 2026-12-30)
