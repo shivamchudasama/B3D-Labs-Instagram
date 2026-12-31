@@ -48,6 +48,86 @@ def aligned(name):
     return wg.realign(a, pose(name), TURN, donor=donor, sea=g["sea"], madagascar=g.get("madagascar"), band=g.get("band", 6))[..., ::-1].clip(0, 1).astype(np.float32)
 
 
+def smooth_sea(name, b):
+    """For close-ups: where land was moved away, lay the sea anew. Its light is carried across from the sea around it, its
+    layer lines are the photographed ones mirrored along each line of latitude. Other sea goes back to the photo.
+    b: aligned(name)."""
+    a, p = load(name), pose(name)
+    cx, cy, R = p[:3]
+    h, w = a.shape[:2]
+    y0, y1, x0, x1 = int(cy - 0.5 * R), min(int(cy + 1.1 * R), h), int(cx - 1.1 * R), min(int(cx + 1.1 * R), w)
+    a, new = a[y0:y1, x0:x1], b[y0:y1, x0:x1]
+    p = (cx - x0, cy - y0, *p[2:])
+    y, x = np.mgrid[0:y1 - y0, 0:x1 - x0].astype(np.float32)
+    lon, lat, z = wg.lonlat(p, x, y)
+    rad, px = np.sqrt(np.clip(1 - z, 0, None)), R / 57.3
+    disc = lambda d: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(px * d) + 1,) * 2)
+
+    def largest(m):
+        _, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, disc(0.5)))
+        return (lab == 1 + st[1:, 4].argmax()).astype(np.uint8)
+
+    lower = (lat < -3) & (rad < 0.985)
+    was = largest((wg.pale(a[..., ::-1], 1.0) > 0.4) & lower & (np.abs(lon) < 40))
+    H, S, V = cv2.split(cv2.cvtColor((cv2.GaussianBlur(a, (0, 0), 1.5) * 255).astype(np.uint8), cv2.COLOR_RGB2HSV))
+    blue = cv2.morphologyEx(((H > 97) & (H < 135) & (S > 60)).astype(np.uint8), cv2.MORPH_CLOSE, disc(0.8))
+    hole = cv2.dilate(was, disc(1.6)) > 0
+    good = (blue > 0) & (rad < 0.97) & (lat < -2) & ~hole
+    good = cv2.erode(good.astype(np.uint8), disc(0.7)) > 0
+    # light: a smooth sheet through the sea around the gap
+    g = good.astype(np.float32)[..., None]
+    s = R * 0.035
+    soft = cv2.GaussianBlur(a * g, (0, 0), s) / (cv2.GaussianBlur(g[..., 0], (0, 0), s)[..., None] + 1e-4)
+    q = 8
+    size = (a.shape[1] // q, a.shape[0] // q)
+    lo, gl = cv2.resize(soft, size, interpolation=cv2.INTER_AREA), cv2.resize(g[..., 0], size, interpolation=cv2.INTER_AREA) > 0.99
+    v = np.where(gl[..., None], lo, lo[gl].mean(0)).astype(np.float32)
+    ker = np.float32([[0, 1, 0], [1, 0, 1], [0, 1, 0]]) / 4
+    for _ in range(6000):
+        v = np.where(gl[..., None], lo, cv2.filter2D(v, -1, ker, borderType=cv2.BORDER_REPLICATE))
+    sheet = np.where(g > 0, soft, cv2.resize(v, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_CUBIC))
+    # the land in its new place, shaded parts included: there is far more red in cream than in the sea
+    now = largest((cv2.GaussianBlur(new, (0, 0), 1.0)[..., 0] > sheet[..., 0] * 1.5 + 0.06) & (lat < -3) & (rad < 0.99) & (lon > -12))
+    # layer lines, on a grid of longitude and latitude
+    n = 1 / px / 1.5
+    lons, lats = np.arange(-75, 75, n), np.arange(-1, -75, -n)
+    gx, gy, gz = wg.project(p, *np.meshgrid(lons, lats))
+    gx, gy = gx.astype(np.float32), gy.astype(np.float32)
+    T = cv2.remap((a / (soft + 1e-3)).clip(0.5, 1.8).astype(np.float32), gx, gy, cv2.INTER_CUBIC)
+    G = (cv2.remap(g[..., 0], gx, gy, cv2.INTER_LINEAR) > 0.99) & (gz > 0.02)
+    out = np.ones_like(T)
+    for r in range(len(lats)):
+        ok = np.flatnonzero(G[r])
+        if len(ok) < 20:
+            continue
+        out[r, ok] = T[r, ok]
+        gaps = np.flatnonzero(np.diff(ok) > 1)
+        for i in gaps:
+            l, e = ok[i], ok[i + 1]
+            k = np.arange(l + 1, e)
+            fold = lambda d, m: np.abs((d - 1) % (2 * m) - m + 0.5).astype(int).clip(0, m - 1) if m > 0 else d * 0
+            left = ok[:i + 1][::-1]; right = ok[i + 1:]
+            L, Rr = left[len(left) - 1 - fold(k - l, len(left))], right[len(right) - 1 - fold(e - k, len(right))]
+            t = np.clip(((k - l) / (e - l) - 0.5) * 4 + 0.5, 0, 1)
+            if len(left) < 60: t = t * 0 + 1
+            if len(right) < 60: t = t * 0
+            t = t[:, None]
+            out[r, k] = (T[r, L] * (1 - t) + T[r, Rr] * t - 1) / np.sqrt(t * t + (1 - t) ** 2) * 0.95 + 1
+    tex = cv2.remap(out, ((lon + 75) / n).astype(np.float32), ((-1 - lat) / n).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    fresh = (sheet * tex).clip(0, 1)
+    m = cv2.GaussianBlur((cv2.dilate(hole.astype(np.uint8), disc(0.6)) > 0).astype(np.float32), (0, 0), px * 0.35)[..., None]
+    sea = a * (1 - m) + fresh * m
+    # only sea, clear of the land in its new place, the band, the frame and the outline
+    other = cv2.morphologyEx(((new[..., 0] > new[..., 2] * 1.5) & (S > 150)).astype(np.uint8), cv2.MORPH_OPEN, disc(0.4))
+    keep = cv2.GaussianBlur((cv2.dilate(now, disc(1.4)) > 0).astype(np.float32), (0, 0), px * 0.4)
+    ours = ((blue > 0) | hole) & (rad < 0.985) & (lat < -3) & (other == 0)
+    ours = cv2.GaussianBlur(cv2.erode(ours.astype(np.uint8), disc(0.4)).astype(np.float32), (0, 0), px * 0.25)
+    k = (ours * (1 - keep))[..., None]
+    b = b.copy()
+    b[y0:y1, x0:x1] = new * (1 - k) + sea * k
+    return b.clip(0, 1).astype(np.float32)
+
+
 def matte(name):
     """The iPhone's cut-out of toy and hand, kept just inside the edge."""
     m = np.clip((es.matte(os.path.join(ROOT, name)) - 0.45) / 0.4, 0, 1)
@@ -68,6 +148,24 @@ def true_reds(f):
 
 def reds(a):
     return true_reds(a[..., ::-1] * 255)[..., ::-1] / 255
+
+
+def deep_red(a, boxes):
+    """The sky's reflection turned the button magenta and pale here: give the red parts inside the boxes the hue and depth
+    they have on the other slides. The layer lines keep their contrast."""
+    where = np.zeros(a.shape[:2], np.float32)
+    for x0, y0, x1, y1 in boxes:
+        where[round(y0 * K):round(y1 * K), round(x0 * K):round(x1 * K)] = 1
+    where = cv2.GaussianBlur(where, (0, 0), 3 * K)
+    L, A, B = cv2.split(cv2.cvtColor(a.clip(0, 1).astype(np.float32), cv2.COLOR_RGB2LAB))
+    C, h = np.hypot(A, B), np.arctan2(B, A)
+    ramp = lambda x, lo, hi: np.clip((x - lo) / (hi - lo), 0, 1)
+    k = ramp(C, 12, 24) * ramp(h, -1.0, -0.8) * ramp(h, 0.75, 0.6) * where
+    h = h + (0.44 - h) * k * 0.9
+    shine = ramp(cv2.GaussianBlur(L, (0, 0), 6 * K), 38, 62) * k
+    L = L - 13 * shine
+    C = C * (1 + 0.38 * shine + 0.08 * k)
+    return cv2.cvtColor(cv2.merge([L, C * np.cos(h), C * np.sin(h)]).astype(np.float32), cv2.COLOR_LAB2RGB).clip(0, 1)
 
 
 def in_the_garden():
@@ -112,12 +210,12 @@ def controls():
     a = load("IMG_3049.HEIC")
     m = matte("IMG_3049.HEIC")
     fg = tone(a, 1.45, (1.0, 1.0, 1.02), 0.14, 0.22, 1.06)
-    return blend(tone(a, 0.62, (1, 1, 1), 0.05, 0, 0.8), fg, m)
+    return blend(tone(a, 0.62, (1, 1, 1), 0.05, 0, 0.8), deep_red(fg, [(425, 400, 595, 555), (495, 695, 745, 830), (495, 830, 695, 870)]), m)
 
 
 def close_up():
     n = "IMG_3046.HEIC"
-    a = aligned(n)
+    a = smooth_sea(n, aligned(n))
     return vignette(tone(a, 1.08, (1.0, 1.0, 1.02), 0.15, 0.12, 1.05), 520, 700, 0.3)
 
 

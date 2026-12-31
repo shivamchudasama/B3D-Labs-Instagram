@@ -23,7 +23,7 @@ Rebuild from `Tools/products/`: `world_tour_carousel.py`, `world_tour_reel.py <s
 
 Left out: IMG_3030, 3031, 3033, 3034, 3035 (similar views on the bench; IMG_3033 is used for the coast), IMG_3040 and 3041 (marked thumbnail), IMG_3042 and 3044 (like slide 6), IMG_3048 (like slide 1, darker).
 
-Edits: Display P3 to sRGB, exposure and white balance matched across slides, background calmed, dust and a nail hole in the bench removed, pink sheen on the red parts turned back to red.
+Edits: Display P3 to sRGB, exposure and white balance matched across slides, background calmed, dust and a nail hole in the bench removed, pink sheen on the red parts turned back to red. On slide 4 the sea is laid anew where South America was moved away, with the photographed layer lines (31 Dec 2026).
 
 ### Caption (also in `CAROUSEL_CAPTION.txt`)
 
@@ -54,7 +54,7 @@ For long calls, busy hands and anyone already planning the next trip. It makes a
 2. The same globe with four labels: spin the globe, slide the slider, twist the halves, turn the ring.
 3. Front view of the globe on a warm wooden bench, showing Asia, Africa and Australia.
 4. Close-up of the globe showing the raised Americas and the yellow equator.
-5. Close-up from behind of the red button, the maroon slider and the cream knob.
+5. Close-up from behind of the red button, the red slider and the cream knob.
 6. The globe on an open palm with a blurred swimming pool behind.
 
 ## 2. Reel (9:16, 1080×1920, 19.3 s, H.264, 30 fps)
